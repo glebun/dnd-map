@@ -1,0 +1,10 @@
+# Cloudflare Pages: не кэшируем реестр и конфигурацию кампейнов надолго,
+# чтобы обновления campaign.json и assets.json подхватывались сразу после деплоя.
+/campaigns/index.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/campaigns/*/campaign.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/campaigns/*/assets.json
+  Cache-Control: public, max-age=0, must-revalidate

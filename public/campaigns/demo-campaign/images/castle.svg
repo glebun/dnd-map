@@ -1,0 +1,132 @@
+<svg width="800" height="500" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Замок">
+  <defs>
+    <linearGradient id="castle-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14100e"/>
+      <stop offset="0.5" stop-color="#241a15"/>
+      <stop offset="1" stop-color="#3a291b"/>
+    </linearGradient>
+    <radialGradient id="castle-moon-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#e3bd72" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#e3bd72" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="castle-stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4b392b"/>
+      <stop offset="1" stop-color="#241811"/>
+    </linearGradient>
+    <linearGradient id="castle-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2c22"/>
+      <stop offset="1" stop-color="#1d140f"/>
+    </linearGradient>
+    <linearGradient id="castle-window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe6a8"/>
+      <stop offset="1" stop-color="#c98f3f"/>
+    </linearGradient>
+    <radialGradient id="castle-mist" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#c9a46a" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#c9a46a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#castle-sky)"/>
+  <circle cx="146" cy="110" r="115" fill="url(#castle-moon-glow)"/>
+  <circle cx="146" cy="110" r="42" fill="#e8c581"/>
+  <circle cx="132" cy="98" r="7" fill="#d6ad65" opacity="0.5"/>
+  <circle cx="160" cy="122" r="5" fill="#d6ad65" opacity="0.45"/>
+  <circle cx="150" cy="88" r="3" fill="#d6ad65" opacity="0.4"/>
+
+  <g fill="#e3bd72">
+    <circle cx="270" cy="80" r="1.7" opacity="0.8"/>
+    <circle cx="340" cy="128" r="1.3" opacity="0.5"/>
+    <circle cx="430" cy="64" r="1.6" opacity="0.7"/>
+    <circle cx="520" cy="110" r="1.2" opacity="0.5"/>
+    <circle cx="610" cy="72" r="1.7" opacity="0.75"/>
+    <circle cx="690" cy="128" r="1.4" opacity="0.55"/>
+    <circle cx="748" cy="68" r="1.6" opacity="0.65"/>
+    <circle cx="360" cy="172" r="1.2" opacity="0.4"/>
+  </g>
+
+  <path d="M0 360 L110 322 L220 348 L330 306 L450 336 L560 300 L680 342 L800 310 L800 500 L0 500 Z" fill="#1a130f"/>
+  <g opacity="0.8">
+    <path d="M286 352 L360 298 L440 344 L510 296 L590 350 Z" fill="#231811"/>
+  </g>
+
+  <g>
+    <rect x="222" y="258" width="356" height="164" fill="url(#castle-wall)" stroke="#c9a46a" stroke-width="2"/>
+    <g fill="#3a2c22" stroke="#c9a46a" stroke-width="1.5">
+      <rect x="214" y="236" width="28" height="22"/>
+      <rect x="258" y="236" width="28" height="22"/>
+      <rect x="302" y="236" width="28" height="22"/>
+      <rect x="346" y="236" width="28" height="22"/>
+      <rect x="390" y="236" width="28" height="22"/>
+      <rect x="434" y="236" width="28" height="22"/>
+      <rect x="478" y="236" width="28" height="22"/>
+      <rect x="522" y="236" width="28" height="22"/>
+      <rect x="560" y="236" width="28" height="22"/>
+    </g>
+
+    <rect x="330" y="164" width="140" height="120" fill="url(#castle-stone)" stroke="#c9a46a" stroke-width="2"/>
+    <g fill="#4b392b" stroke="#c9a46a" stroke-width="1.5">
+      <rect x="322" y="148" width="24" height="18"/>
+      <rect x="358" y="148" width="24" height="18"/>
+      <rect x="394" y="148" width="24" height="18"/>
+      <rect x="430" y="148" width="24" height="18"/>
+      <rect x="462" y="164" width="18" height="22"/>
+    </g>
+    <path d="M430 140 V94" stroke="#c9a46a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M430 96 L468 106 L430 116 Z" fill="#b5483b" stroke="#e3bd72" stroke-width="1.5"/>
+
+    <rect x="156" y="188" width="92" height="234" fill="url(#castle-stone)" stroke="#c9a46a" stroke-width="2"/>
+    <path d="M148 190 L202 116 L256 190 Z" fill="#3a2116" stroke="#c9a46a" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="202" y1="116" x2="202" y2="82" stroke="#c9a46a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M202 84 L234 93 L202 102 Z" fill="#e3bd72"/>
+
+    <rect x="552" y="172" width="104" height="250" fill="url(#castle-stone)" stroke="#c9a46a" stroke-width="2"/>
+    <path d="M544 174 L604 94 L664 174 Z" fill="#3a2116" stroke="#c9a46a" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="604" y1="94" x2="604" y2="58" stroke="#c9a46a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M604 60 L638 70 L604 80 Z" fill="#b5483b" stroke="#e3bd72" stroke-width="1.2"/>
+
+    <g fill="url(#castle-window)">
+      <rect x="182" y="232" width="18" height="34" rx="9"/>
+      <rect x="204" y="292" width="18" height="34" rx="9"/>
+      <rect x="574" y="218" width="18" height="34" rx="9"/>
+      <rect x="612" y="280" width="18" height="34" rx="9"/>
+      <rect x="378" y="196" width="18" height="34" rx="9"/>
+      <rect x="414" y="196" width="18" height="34" rx="9"/>
+    </g>
+    <g fill="#1a130f" opacity="0.65">
+      <rect x="189" y="232" width="4" height="34"/>
+      <rect x="211" y="292" width="4" height="34"/>
+      <rect x="581" y="218" width="4" height="34"/>
+      <rect x="619" y="280" width="4" height="34"/>
+      <rect x="385" y="196" width="4" height="34"/>
+      <rect x="421" y="196" width="4" height="34"/>
+    </g>
+
+    <path d="M356 422 V340 C356 310 378 288 400 288 C422 288 444 310 444 340 V422 Z" fill="#1c130e" stroke="#c9a46a" stroke-width="3"/>
+    <path d="M400 288 V422 M368 422 V330 C368 314 382 302 400 300 C418 302 432 314 432 330 V422" fill="none" stroke="#8f6d45" stroke-width="1.5" opacity="0.65"/>
+    <g stroke="#8f6d45" stroke-width="2" opacity="0.5">
+      <path d="M250 286 H330 M250 320 H330 M470 286 H552 M470 320 H552"/>
+    </g>
+
+    <path d="M132 422 H672" stroke="#c9a46a" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+    <g fill="#1a130f">
+      <rect x="560" y="422" width="10" height="40"/>
+      <rect x="620" y="422" width="10" height="40"/>
+      <rect x="170" y="422" width="10" height="40"/>
+      <rect x="230" y="422" width="10" height="40"/>
+      <path d="M132 462 H672" stroke="#c9a46a" stroke-width="2" opacity="0.6"/>
+    </g>
+  </g>
+
+  <g opacity="0.85">
+    <ellipse cx="250" cy="462" rx="190" ry="28" fill="url(#castle-mist)"/>
+    <ellipse cx="560" cy="472" rx="220" ry="26" fill="url(#castle-mist)"/>
+    <ellipse cx="400" cy="490" rx="330" ry="24" fill="#0f0b08" opacity="0.55"/>
+  </g>
+
+  <text x="400" y="64" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="bold" letter-spacing="7" fill="#e3bd72">ЗАМОК</text>
+  <text x="400" y="92" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15" letter-spacing="2" fill="#c9a46a" opacity="0.9">твердыня над туманом</text>
+
+  <rect x="14" y="14" width="772" height="472" rx="10" fill="none" stroke="#c9a46a" stroke-width="1.5" opacity="0.5"/>
+  <rect x="24" y="24" width="752" height="452" rx="6" fill="none" stroke="#c9a46a" stroke-width="0.8" opacity="0.3"/>
+</svg>

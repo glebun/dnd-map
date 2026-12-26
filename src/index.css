@@ -1,0 +1,704 @@
+@import "tailwindcss";
+@import "@fontsource/cormorant-garamond/cyrillic-600.css";
+@import "@fontsource/cormorant-garamond/cyrillic-700.css";
+@import "@fontsource/cormorant-garamond/latin-600.css";
+@import "@fontsource/cormorant-garamond/latin-700.css";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  --dnd-gold: #e3bd72;
+  --dnd-gold-soft: rgba(227, 189, 114, 0.16);
+  --dnd-gold-border: rgba(227, 189, 114, 0.5);
+  --dnd-panel: #1d150f;
+  --dnd-panel-raised: #2b1d13;
+  --dnd-ink: #f4ead7;
+  --dnd-muted: #bfa888;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    background-color: #17110c;
+  }
+
+  body {
+    min-width: 320px;
+    overflow: hidden;
+    background-color: #17110c;
+    font-family: var(--font-sans);
+    color: var(--dnd-ink);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Общая атмосфера: тёмный пергамент, графит и золото
+   -------------------------------------------------------------------------- */
+
+.app-backdrop {
+  background-color: #17110c;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(122, 89, 54, 0.28), transparent 55%),
+    radial-gradient(circle at 12% 100%, rgba(80, 46, 32, 0.28), transparent 50%),
+    radial-gradient(circle at 90% 85%, rgba(62, 45, 30, 0.2), transparent 45%);
+}
+
+.app-map-surface {
+  background-color: #14100c;
+  background-image:
+    radial-gradient(ellipse at center, #2b2119 0%, #17120e 68%, #0f0b08 100%);
+}
+
+.app-map-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 38px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 38px);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+}
+
+/* --------------------------------------------------------------------------
+   Категории меток: цветовые переменные для маркеров, чипов и панели
+   -------------------------------------------------------------------------- */
+
+.dnd-cat--region {
+  --cat-accent: #93c9a5;
+  --cat-deep: #2d5a45;
+  --cat-soft: rgba(147, 201, 165, 0.14);
+  --cat-border: rgba(147, 201, 165, 0.45);
+  --cat-glow: rgba(147, 201, 165, 0.35);
+}
+
+.dnd-cat--city {
+  --cat-accent: #e3b45f;
+  --cat-deep: #7a5320;
+  --cat-soft: rgba(227, 180, 95, 0.14);
+  --cat-border: rgba(227, 180, 95, 0.45);
+  --cat-glow: rgba(227, 180, 95, 0.35);
+}
+
+.dnd-cat--tavern {
+  --cat-accent: #e09a6a;
+  --cat-deep: #7a3f25;
+  --cat-soft: rgba(224, 154, 106, 0.14);
+  --cat-border: rgba(224, 154, 106, 0.45);
+  --cat-glow: rgba(224, 154, 106, 0.35);
+}
+
+.dnd-cat--shop {
+  --cat-accent: #a9bdd4;
+  --cat-deep: #3d5168;
+  --cat-soft: rgba(169, 189, 212, 0.14);
+  --cat-border: rgba(169, 189, 212, 0.45);
+  --cat-glow: rgba(169, 189, 212, 0.35);
+}
+
+.dnd-cat--dungeon {
+  --cat-accent: #b596e8;
+  --cat-deep: #4a3378;
+  --cat-soft: rgba(181, 150, 232, 0.14);
+  --cat-border: rgba(181, 150, 232, 0.45);
+  --cat-glow: rgba(181, 150, 232, 0.35);
+}
+
+.dnd-cat--poi {
+  --cat-accent: #7cc7c9;
+  --cat-deep: #22545a;
+  --cat-soft: rgba(124, 199, 201, 0.14);
+  --cat-border: rgba(124, 199, 201, 0.45);
+  --cat-glow: rgba(124, 199, 201, 0.35);
+}
+
+.dnd-cat--npc {
+  --cat-accent: #e6a1a1;
+  --cat-deep: #6d3339;
+  --cat-soft: rgba(230, 161, 161, 0.14);
+  --cat-border: rgba(230, 161, 161, 0.45);
+  --cat-glow: rgba(230, 161, 161, 0.35);
+}
+
+.category-dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--cat-accent, #e3bd72);
+  box-shadow: 0 0 8px var(--cat-glow, rgba(227, 189, 114, 0.35));
+}
+
+.sidebar-category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--cat-border, var(--dnd-gold-border));
+  background: var(--cat-soft, var(--dnd-gold-soft));
+  color: var(--cat-accent, var(--dnd-gold));
+  padding: 0.3rem 0.7rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Leaflet: контейнер, изображение карты, контролы
+   -------------------------------------------------------------------------- */
+
+.dnd-map.leaflet-container {
+  background: transparent;
+  font-family: var(--font-sans);
+}
+
+.dnd-map-image {
+  max-width: none !important;
+  max-height: none !important;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: dnd-map-reveal 420ms ease-out both;
+  box-shadow: 0 0 0 1px rgba(227, 189, 114, 0.18);
+}
+
+@keyframes dnd-map-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dnd-map .leaflet-control-zoom {
+  overflow: hidden;
+  border: 1px solid rgba(213, 178, 118, 0.45);
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.dnd-map .leaflet-control-zoom a {
+  width: 34px;
+  height: 34px;
+  border-bottom-color: rgba(213, 178, 118, 0.25);
+  background-color: #2a1e15;
+  color: #f0ddba;
+  font-family: var(--font-sans);
+  line-height: 32px;
+}
+
+.dnd-map .leaflet-control-zoom a:last-child {
+  border-bottom: 0;
+}
+
+.dnd-map .leaflet-control-zoom a:hover {
+  background-color: #3a2a1d;
+  color: #fff2d8;
+}
+
+.dnd-map .leaflet-control-zoom a.leaflet-disabled {
+  background-color: #211811;
+  color: #6f5e4b;
+}
+
+.dnd-map .leaflet-control-attribution {
+  border-top-left-radius: 8px;
+  background: rgba(23, 17, 12, 0.78);
+  color: #b9a587;
+  font-size: 11px;
+  padding: 2px 8px;
+  backdrop-filter: blur(6px);
+}
+
+.dnd-map .leaflet-control-attribution a {
+  color: #dfc08e;
+}
+
+/* --------------------------------------------------------------------------
+   Кастомные маркеры (L.divIcon): пин-медальон с иконкой lucide-react
+   -------------------------------------------------------------------------- */
+
+.dnd-marker-icon {
+  border: 0;
+  background: transparent;
+}
+
+.dnd-marker-icon:focus-visible {
+  outline: none;
+}
+
+.dnd-marker-icon:focus-visible .dnd-pin__disc {
+  box-shadow:
+    0 0 0 2px #1b1410,
+    0 0 0 4px #f3d38e;
+}
+
+.dnd-pin {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--cat-accent, var(--dnd-gold));
+  transform-origin: 50% 96%;
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.55));
+  transition:
+    transform 160ms ease,
+    filter 160ms ease;
+  animation: dnd-pin-in 280ms ease-out backwards;
+}
+
+.dnd-marker-icon--portal .dnd-pin {
+  color: var(--dnd-gold);
+  filter:
+    drop-shadow(0 0 6px rgba(227, 189, 114, 0.3))
+    drop-shadow(0 5px 6px rgba(0, 0, 0, 0.55));
+}
+
+.dnd-pin--sealed {
+  color: #a99579;
+  opacity: 0.92;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5));
+}
+
+.dnd-pin__shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dnd-pin__disc {
+  position: absolute;
+  left: 50%;
+  top: 42.3%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 61%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 1.5px solid var(--cat-accent, var(--dnd-gold));
+  background: radial-gradient(
+    circle at 34% 28%,
+    var(--cat-soft, rgba(227, 189, 114, 0.25)) 0%,
+    var(--cat-deep, #5e4320) 48%,
+    #120d0a 100%
+  );
+  box-shadow:
+    inset 0 0 0 2px rgba(15, 11, 8, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #fff4dd;
+  transition: box-shadow 160ms ease;
+}
+
+.dnd-marker-icon--portal .dnd-pin__disc {
+  border-color: var(--dnd-gold);
+  box-shadow:
+    inset 0 0 0 2px rgba(15, 11, 8, 0.55),
+    0 0 0 1px rgba(227, 189, 114, 0.25);
+}
+
+.dnd-pin--sealed .dnd-pin__disc {
+  border-color: #c2ad8a;
+  background: radial-gradient(circle at 34% 28%, #5b4d3d 0%, #3a3026 50%, #15110d 100%);
+  filter: saturate(0.55);
+}
+
+.dnd-pin__disc > svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.dnd-marker-icon--poi .dnd-pin__disc > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.dnd-pin__lock {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid #c2ad8a;
+  background: #1b1410;
+  color: #f0dfc1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.dnd-pin__lock > svg {
+  display: block;
+  width: 9px;
+  height: 9px;
+}
+
+/* Скрытые метки в Режиме Мастера: приглушённый пин с пунктирной обводкой и EyeOff */
+.dnd-pin--hidden {
+  opacity: 0.72;
+  filter: grayscale(0.25) saturate(0.72) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5));
+}
+
+.dnd-pin--hidden .dnd-pin__shape path {
+  stroke-dasharray: 4 2.5;
+}
+
+.dnd-marker-icon--dm-hidden:hover .dnd-pin--hidden,
+.dnd-marker-icon--dm-hidden:focus-visible .dnd-pin--hidden {
+  opacity: 1;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.6));
+}
+
+.dnd-pin__hidden-badge {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid #e3bd72;
+  background: #2a1d12;
+  color: #f3d694;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.dnd-pin__hidden-badge > svg {
+  display: block;
+  width: 9px;
+  height: 9px;
+}
+
+/* Инструменты Мастера: курсоры перетаскивания и добавления */
+.dnd-map--dm .leaflet-marker-draggable {
+  cursor: grab;
+}
+
+.dnd-map--dm .leaflet-marker-draggable.leaflet-drag-target,
+.dnd-map--dm.leaflet-dragging .leaflet-marker-draggable {
+  cursor: grabbing;
+}
+
+.dnd-map--add-mode.leaflet-container,
+.dnd-map--add-mode .leaflet-grab {
+  cursor: crosshair;
+}
+
+.dnd-map--add-mode .leaflet-marker-icon {
+  cursor: pointer;
+}
+
+/* Пульсирующее кольцо только у активных порталов и только при наведении/фокусе */
+.dnd-pin__halo {
+  position: absolute;
+  left: 50%;
+  top: 42.3%;
+  width: 68%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(0.85);
+  border-radius: 999px;
+  border: 2px solid var(--dnd-gold);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dnd-marker-icon--portal:hover .dnd-pin__halo,
+.dnd-marker-icon--portal:focus-visible .dnd-pin__halo {
+  animation: dnd-portal-pulse 1.5s ease-out infinite;
+}
+
+.dnd-marker-icon:hover .dnd-pin,
+.dnd-marker-icon:focus-visible .dnd-pin {
+  transform: translateY(-2px) scale(1.07);
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.6));
+}
+
+.dnd-marker-icon--portal:hover .dnd-pin,
+.dnd-marker-icon--portal:focus-visible .dnd-pin {
+  filter:
+    drop-shadow(0 0 9px rgba(227, 189, 114, 0.55))
+    drop-shadow(0 8px 8px rgba(0, 0, 0, 0.6));
+}
+
+@keyframes dnd-pin-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dnd-portal-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0.85;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Тултипы Leaflet
+   -------------------------------------------------------------------------- */
+
+.dnd-map .leaflet-tooltip.dnd-tooltip {
+  border: 1px solid rgba(227, 189, 114, 0.55);
+  border-radius: 10px;
+  background: #1d150f;
+  color: #f7e7c9;
+  padding: 6px 11px 7px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+}
+
+.dnd-map .leaflet-tooltip-top.dnd-tooltip::before {
+  border-top-color: #1d150f;
+}
+
+.dnd-map .leaflet-tooltip-bottom.dnd-tooltip::before {
+  border-bottom-color: #1d150f;
+}
+
+.dnd-map .leaflet-tooltip-left.dnd-tooltip::before {
+  border-left-color: #1d150f;
+}
+
+.dnd-map .leaflet-tooltip-right.dnd-tooltip::before {
+  border-right-color: #1d150f;
+}
+
+.dnd-tooltip__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: #f9ecd3;
+}
+
+.dnd-tooltip__hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #dcb878;
+}
+
+.dnd-tooltip__hint--muted {
+  color: #b9a587;
+}
+
+.dnd-tooltip__hint--dm {
+  color: #f0cf90;
+}
+
+/* --------------------------------------------------------------------------
+   Боковая панель локации
+   -------------------------------------------------------------------------- */
+
+.location-sidebar {
+  background-color: #1c140e;
+  background-image:
+    radial-gradient(120% 55% at 100% 0%, rgba(217, 179, 110, 0.12), transparent 55%),
+    radial-gradient(90% 45% at 0% 100%, rgba(90, 54, 34, 0.22), transparent 60%),
+    linear-gradient(180deg, #251a12 0%, #1b130d 55%, #15100b 100%);
+}
+
+.location-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(240, 205, 138, 0.7),
+    rgba(160, 118, 62, 0.15) 35%,
+    rgba(160, 118, 62, 0.15) 70%,
+    rgba(240, 205, 138, 0.4)
+  );
+}
+
+.sidebar-illustration {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(217, 179, 110, 0.13), transparent 60%),
+    linear-gradient(160deg, #241910 0%, #120e0a 100%);
+}
+
+.sidebar-illustration::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  border: 1px solid rgba(217, 179, 110, 0.18);
+  border-radius: 4px;
+}
+
+.sidebar-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sidebar-rule::before,
+.sidebar-rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(217, 179, 110, 0.35), transparent);
+}
+
+.sidebar-cta {
+  background-image: linear-gradient(180deg, #efcf8f 0%, #d9b36e 55%, #c49a52 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.sidebar-cta:hover {
+  background-image: linear-gradient(180deg, #f8dfae 0%, #e7c47f 55%, #d0a75f 100%);
+}
+
+/* Контрастный блок заметок Мастера */
+.dm-notes-panel {
+  background-color: #2a1c10;
+  background-image:
+    radial-gradient(120% 80% at 0% 0%, rgba(227, 189, 114, 0.16), transparent 55%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(227, 189, 114, 0.045) 0 1px,
+      transparent 1px 8px
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 190, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+.dm-toolbar {
+  background-image:
+    linear-gradient(180deg, rgba(55, 38, 24, 0.96) 0%, rgba(24, 17, 11, 0.97) 100%);
+}
+
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #1d150f;
+  color: #f4ead7;
+}
+
+.sidebar-scroll,
+.dnd-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 179, 110, 0.35) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar,
+.dnd-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb,
+.dnd-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(217, 179, 110, 0.32);
+}
+
+.sidebar-scroll::-webkit-scrollbar-track,
+.dnd-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dnd-hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.dnd-hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Поиск и фильтры
+   -------------------------------------------------------------------------- */
+
+.search-panel {
+  background:
+    linear-gradient(180deg, rgba(42, 29, 19, 0.97) 0%, rgba(25, 18, 12, 0.96) 100%);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 238, 200, 0.06);
+}
+
+.search-input::placeholder {
+  color: rgba(191, 168, 136, 0.62);
+}
+
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dnd-map-image,
+  .dnd-pin,
+  .dnd-pin__halo {
+    animation: none !important;
+  }
+
+  .dnd-pin,
+  .location-sidebar,
+  .dnd-marker-icon:hover .dnd-pin,
+  .dnd-marker-icon:focus-visible .dnd-pin {
+    transition-duration: 0.01ms !important;
+    transform: none;
+  }
+}
