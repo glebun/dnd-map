@@ -19,6 +19,7 @@ import {
   campaignAssetsUrl,
   campaignMarkerImageUrl,
   isExternalImageUrl,
+  withCacheVersion,
 } from '../utils/campaignUrls'
 import { formatCountTemplate } from '../utils/searchMarkers'
 
@@ -30,6 +31,8 @@ export interface ImagePickerProps {
   onSelect: (image: string) => void
   /** Вызывается по кнопке «Свернуть галерею» (крестик/стрелка в шапке). */
   onClose?: () => void
+  /** Увеличивается после «Обновить файлы»: перезагружает assets.json и превью без F5. */
+  refreshKey?: number
 }
 
 type AssetsStatus = 'loading' | 'ready' | 'error'
@@ -57,6 +60,7 @@ export function ImagePicker({
   selectedImage,
   onSelect,
   onClose,
+  refreshKey = 0,
 }: ImagePickerProps): ReactElement {
   const searchId = useId()
   const manualInputId = useId()
@@ -109,7 +113,7 @@ export function ImagePicker({
       active = false
       controller.abort()
     }
-  }, [campaignId, attempt])
+  }, [campaignId, attempt, refreshKey])
 
   const normalizedQuery = normalizeQuery(query)
   const filteredAssets = useMemo(() => {
@@ -273,7 +277,7 @@ export function ImagePicker({
           <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {filteredAssets.map((path) => {
               const isSelected = selectedImage === path
-              const url = campaignMarkerImageUrl(campaignId, path)
+              const url = withCacheVersion(campaignMarkerImageUrl(campaignId, path), refreshKey)
               const fileName = fileNameOf(path)
               return (
                 <li key={path}>

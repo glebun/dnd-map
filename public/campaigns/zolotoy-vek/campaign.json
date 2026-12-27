@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "zolotoy-vek",
+  "name": "Золотой век",
+  "description": "Мир, в котором можно стать рыцарем-героем или злодеем-политиком (можно любой текст если что)",
+  "startMapId": "world",
+  "maps": [
+    {
+      "id": "world",
+      "name": "Мир",
+      "level": "world",
+      "parentId": null,
+      "image": "maps/zolotoyvek.jpeg",
+      "width": 2336,
+      "height": 1752,
+      "markers": [
+        {
+          "id": "marker_7f1da26e-ae2d-420c-80df-d6c7aea39574",
+          "name": "Нилия",
+          "category": "region",
+          "coords": [
+            967,
+            1865
+          ],
+          "type": "portal",
+          "shortDesc": "Бескрайние пески, загадки и древняя история",
+          "fullDesc": "( можно че угодно написать)",
+          "dmNotes": "",
+          "hidden": false,
+          "targetMapId": "nilia",
+          "image": "images/desert.jpg"
+        }
+      ]
+    },
+    {
+      "id": "nilia",
+      "name": "Nilia",
+      "level": "region",
+      "parentId": "world",
+      "image": "maps/zuldurak.jpeg",
+      "width": 1760,
+      "height": 2330,
+      "markers": [
+        {
+          "id": "marker_81a1fdd1-0522-41bf-9098-a540fcbc43cf",
+          "name": "Нарфанис",
+          "category": "city",
+          "coords": [
+            976,
+            965
+          ],
+          "type": "portal",
+          "shortDesc": "Город в народе называемый \"Пустынный цветок\"",
+          "fullDesc": "Да бля че угодно пиши",
+          "dmNotes": "",
+          "hidden": false,
+          "targetMapId": "narfanis",
+          "image": "images/narfanis_previev.jpeg"
+        }
+      ]
+    },
+    {
+      "id": "narfanis",
+      "name": "Narfanis",
+      "level": "region",
+      "parentId": "world",
+      "image": "maps/Narfanis.jpeg",
+      "width": 2336,
+      "height": 1752,
+      "markers": [
+        {
+          "id": "marker_90cec849-91d7-4f26-91ff-9085ffd995b6",
+          "name": "Кузница \"Жаркая сталь\"",
+          "category": "shop",
+          "coords": [
+            1000,
+            735
+          ],
+          "type": "poi",
+          "shortDesc": "Выгодное местечко для покупки и починки снаряжения",
+          "fullDesc": "можно прайс лист сделать здесь, ну короче опять че угодно",
+          "dmNotes": "",
+          "hidden": false,
+          "image": "images/kuznya.jpg"
+        },
+        {
+          "id": "marker_4110576a-49c2-4c36-9e8f-e626590a9bbb",
+          "name": "Чтооо?!",
+          "category": "poi",
+          "coords": [
+            1394,
+            2033
+          ],
+          "type": "poi",
+          "shortDesc": "Это же легендарный воин !!!",
+          "fullDesc": "Ну кароче есть пару моментиков, которые нужно поправить, добавить пару функций, но в целом уже довольно приятно создавать интерактивную карту",
+          "dmNotes": "добавить функцию удаления в картах, более нативно древо карт, удаление кампейнов, легкий пуш на клаудфеир",
+          "hidden": false,
+          "image": "images/gosling.jpg"
+        }
+      ]
+    }
+  ]
+}

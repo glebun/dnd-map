@@ -1,16 +1,11 @@
 {
   "schemaVersion": 1,
-  "defaultCampaignId": "demo-campaign",
+  "defaultCampaignId": "zolotoy-vek",
   "campaigns": [
     {
-      "id": "demo-campaign",
-      "name": "Хроники Предела",
-      "description": "Демонстрационная кампания: мир Этерния, северное королевство Снежные Терры и столица Хайлбург."
-    },
-    {
-      "id": "second-campaign",
-      "name": "Пепельные Руины",
-      "description": "Тлеющие пепельные руины хранят тени павшего королевства и его последние тайны."
+      "id": "zolotoy-vek",
+      "name": "Золотой век",
+      "description": "Мир, в котором можно стать рыцарем-героем или злодеем-политиком (можно любой текст если что)"
     }
   ]
 }

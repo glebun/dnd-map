@@ -3,7 +3,9 @@
 Универсальный веб-движок для интерактивных D&D-карт с иерархией уровней и быстрым переключением кампаний.
 Стек: **Vite + React + TypeScript + Tailwind CSS v4 + Leaflet (react-leaflet) + lucide-react**.
 
-## Статус: Этап 5 — «Мульти-кампейн и подготовка к деплою на Cloudflare Pages»
+> **Текущая сборка:** в `public/campaigns/` оставлен только кампейн **«Золотой век»** (`zolotoy-vek`, открывается по умолчанию). Разделы ниже с `demo-campaign` и `second-campaign` — примеры и инструкции из ранних этапов разработки.
+
+## Статус: Этап 5 + Локальная студия Мастера (только `npm run dev`)
 
 Готовые этапы:
 
@@ -13,6 +15,7 @@
 - **Этап 4:** Режим Мастера (`Shift+D`), `DmToolbar`, перетаскивание меток, добавление по клику, `MarkerEditorModal`, удаление с подтверждением, черновик в `localStorage`, сброс правок и экспорт `campaign.json`.
 - **Галерея изображений меток:** авто-индексация `images/` в `assets.json`, пикер `ImagePicker` с превью и поиском, выбор локального файла или внешней http(s)-ссылки, отображение в `LocationSidebar`, сохранение в черновик и экспорт.
 - **Этап 5:** выпадающий переключатель кампейнов в шапке, второй тестовый кампейн «Пепельные Руины», `base: '/'` и `_headers` для Cloudflare Pages, обновлённые `.gitignore` и README.
+- **Локальная студия Мастера (dev-only):** создание кампейна в браузере, сканирование `maps/` и `images/`, менеджер карт с деревом уровней и автоопределением размеров, сохранение `campaign.json` прямо на диск.
 
 ### Переключатель кампейнов
 
@@ -52,7 +55,22 @@
 - **«Сбросить правки»** (с подтверждением) удаляет черновик и возвращает исходный `campaign.json`.
 - **«Скачать campaign.json»** формирует `JSON.stringify(campaign, null, 2) + "\n"`, создаёт `Blob` (`application/json;charset=utf-8`), скачивает файл с именем `campaign.json` и освобождает object URL. Экспортированный файл проходит `npm run validate`.
 
-Переключение кампаний через UI и деплой на Cloudflare Pages запланированы на Этап 5.
+### Локальная студия Мастера (только `npm run dev`)
+
+Студия работает **только на локальном dev-сервере** (`npm run dev`). В production-сборке (`npm run build`, `npm run preview`, Cloudflare Pages) её кнопки не отображаются, запросы к API не выполняются, а Vite-плагин не подключается.
+
+- **Включение:** запустите `npm run dev`, нажмите `Shift+D` (Режим Мастера) — в нижней панели Мастера появится блок **«Локальная студия»**. Доступность определяется через `import.meta.env.DEV` + `GET /__local-studio/ping`.
+- **«Новый кампейн»:** откроется `CreateCampaignModal` (название, ID-slug с автогенерацией транслитом из названия и ручной правкой, описание). После создания на диске появляются `public/campaigns/<id>/maps/`, `images/`, `assets.json` (`[]`), `campaign.json` с корневой картой `world` и временной SVG-заглушкой `maps/world.svg`, а запись добавляется в `public/campaigns/index.json`. Приложение сразу переключается на новый кампейн и показывает подсказку с точным путём к папке.
+- **«Обновить файлы»:** вызывает `POST /__local-studio/campaigns/<id>/scan` — пересканирует `maps/` и `images/` (рекурсивно, `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.svg`, скрытые файлы и симлинки пропускаются), перезаписывает `assets.json` и возвращает `{ maps, images }`. Список карт и галерея `ImagePicker` обновляются без перезагрузки страницы.
+- **«Управление картами»:** открывает `MapManagerModal` с деревом карт по `parentId` (Мир → Регион → Город → Подземелье). Можно:
+  - **добавить карту:** название, ID-slug (автогенерируется из названия), уровень (`region` / `city` / `dungeon`), родительская карта, картинка из `maps/` с мини-превью;
+  - **редактировать карту:** переименовать, заменить картинку карты или заменить стартовую заглушку `maps/world.svg` на загруженный файл; при смене размеров координаты существующих меток пропорционально пересчитываются и ограничиваются новыми границами;
+  - **автоопределение размеров:** при выборе картинки она загружается через `new Image()`, `naturalWidth × naturalHeight` подставляются в `width`/`height` карты (с защитой от гонки при быстром переключении файлов);
+  - **открыть карту:** перейти на выбранный уровень сразу из менеджера.
+- **«Сохранить на диск»:** главная кнопка в локальном DM Mode. Отправляет `PUT /__local-studio/campaigns/<id>/save`; сервер полностью валидирует кампанию (те же правила, что `npm run validate`, плюс существование файлов и размеры SVG) и атомарно пишет `public/campaigns/<id>/campaign.json` (`JSON.stringify(..., null, 2) + "\n"`). После успеха черновик `localStorage` очищается, базовое состояние обновляется (сброс правок возвращает уже сохранённую версию), в панели показывается «Сохранено на диск в ЧЧ:ММ». Кнопка «Скачать `campaign.json`» остаётся запасным вариантом.
+- **Безопасность dev-API:** плагин `vite-plugin-local-studio.ts` подключается в `vite.config.ts` только при `command === 'serve' && mode !== 'production'`; ID кампейна проверяется slug-регуляркой; все относительные пути проверяются на выход за пределы `public/campaigns/<id>/`; тело запроса ограничено 5 МБ; `index.json`, `assets.json` и `campaign.json` пишутся атомарно (с безопасным fallback для Windows).
+
+Быстрый сценарий проверки: `Shift+D` → «Новый кампейн» → перетащить картинки в `public/campaigns/<id>/maps/` и `images/` → «Обновить файлы» → «Управление картами» → заменить картинку `world` и добавить вложенные карты → «Сохранить на диск» → `npm run validate`.
 
 ### Возможности Этапа 3 (сохранены)
 
@@ -98,22 +116,12 @@ npm run index-assets  # вручную пересобрать assets.json во �
 
 ```
 public/campaigns/
-├─ index.json                         # реестр кампейнов (demo-campaign, second-campaign)
-├─ demo-campaign/
-│  ├─ campaign.json                   # демо-кампания «Хроники Предела»
-│  ├─ assets.json                     # автогенерируемый список картинок из images/
-│  ├─ images/
-│  │  ├─ tavern.svg                   # тестовая заглушка: таверна
-│  │  ├─ castle.svg                   # тестовая заглушка: замок
-│  │  └─ dungeon.svg                  # тестовая заглушка: подземелье
-│  └─ maps/
-│     ├─ world.svg                    # заглушка карты мира
-│     ├─ country_north.svg            # заглушка страны
-│     └─ city_capital.svg             # заглушка города
-└─ second-campaign/
-   ├─ campaign.json                   # второй тестовый кампейн «Пепельные Руины»
-   ├─ assets.json                     # пустой список картинок (images/ пока нет)
-   └─ maps/ruins.svg                  # карта «Врата Руин» 1600×1000
+├─ index.json                         # реестр кампейнов (сейчас только zolotoy-vek)
+└─ zolotoy-vek/                       # «Золотой век» (кампания по умолчанию)
+   ├─ campaign.json                   # 3 карты: Мир → Нилия → Нарфанис, 4 метки
+   ├─ assets.json                     # автогенерируемый список картинок из images/
+   ├─ images/                         # dash.jpg, desert.jpg, gosling.jpg, kuznya.jpg, narfanis_previev.jpeg
+   └─ maps/                           # zolotoyvek.jpeg, zuldurak.jpeg, Narfanis.jpeg, world.svg (заглушка)
 public/_headers                       # Cache-Control для JSON кампейнов на Cloudflare Pages
 src/
 ├─ App.tsx                            # загрузка кампании, шапка, поиск/фильтры, выбор метки, Esc, URL
@@ -123,10 +131,12 @@ src/
 │  ├─ Breadcrumbs.tsx                 # хлебные крошки (автоцепочка по parentId)
 │  ├─ CampaignSwitcher.tsx            # выпадающий список переключения кампейнов
 │  ├─ ConfirmDialog.tsx               # подтверждение удаления метки и сброса правок
-│  ├─ DmToolbar.tsx                   # панель Мастера: инструменты, черновик, сброс, экспорт
+│  ├─ CreateCampaignModal.tsx         # локальная студия: создание кампейна (dev)
+│  ├─ DmToolbar.tsx                   # панель Мастера, черновик, экспорт и кнопки студии
 │  ├─ ImagePicker.tsx                 # галерея картинок из assets.json: поиск, превью, URL
 │  ├─ LocationSidebar.tsx             # панель локации, заметки Мастера, кнопки правки/удаления
 │  ├─ MapCanvas.tsx                   # L.CRS.Simple, метки, drag-and-drop, добавление по клику
+│  ├─ MapManagerModal.tsx             # локальная студия: дерево карт, добавление и замена картинок
 │  ├─ MarkerEditorModal.tsx           # форма создания/редактирования метки с валидацией
 │  └─ SearchAndFilterBar.tsx          # поиск, область поиска, чипы категорий, результаты
 ├─ content/
@@ -134,19 +144,26 @@ src/
 │  └─ uiText.ts                       # короткие тексты интерфейса
 ├─ hooks/
 │  ├─ useCampaign.ts                  # загрузка index.json → campaign.json (loading/error/retry)
+│  ├─ useLocalStudio.ts               # проверка доступности dev-студии (только import.meta.env.DEV)
 │  └─ useUrlLocation.ts               # URL как источник истины (?campaign=, ?map=)
 ├─ types/
 │  ├─ campaign.ts                     # TypeScript-типы и константы схемы
-│  └─ dm.ts                           # типы Режима Мастера: инструменты, форма, подтверждения
+│  ├─ dm.ts                           # типы Режима Мастера: инструменты, форма, подтверждения
+│  └─ localStudio.ts                  # типы Локальной студии: скан, сохранение, патчи карт
 └─ utils/
    ├─ campaignDraft.ts                # чтение/запись/очистка черновика в localStorage
    ├─ campaignEditing.ts              # иммутабельные add/update/delete/move и валидация формы
    ├─ campaignGuards.ts               # runtime-проверки структуры JSON (сеть и черновики)
-   ├─ campaignUrls.ts                 # сборка URL к файлам кампании
+   ├─ campaignMapsEditing.ts          # slugify, масштабирование меток, add/update карт, дерево карт
+   ├─ campaignUrls.ts                 # сборка URL к файлам кампании и ?v= для превью
    ├─ downloadCampaign.ts             # форматирование и скачивание campaign.json
+   ├─ imageDimensions.ts              # naturalWidth/Height выбранной картинки через new Image()
+   ├─ localStudioApi.ts               # fetch-клиент /__local-studio/*
    ├─ mapHierarchy.ts                 # построение цепочки крошек
    ├─ markerIcons.ts                  # кэш divIcon и статических SVG lucide для Leaflet
    └─ searchMarkers.ts                # нормализация, поиск по name/shortDesc, счётчики категорий
+vite-plugin-local-studio.ts           # dev-only Vite API: создание кампейна, scan, save
+vite.config.ts                        # base '/', плагин студии только в локальном dev
 scripts/generate-assets.mjs           # авто-индексатор images/ → assets.json
 scripts/validate-campaigns.mjs        # валидатор данных (без зависимостей)
 scripts/generate-placeholder-maps.mjs # генератор SVG-заглушек
@@ -301,6 +318,10 @@ world — Этерния (мир)
 
 ## Как добавить новый кампейн за 2 минуты
 
+Быстрый способ в локальном dev: запустите `npm run dev`, включите Режим Мастера (`Shift+D`) и нажмите **«Новый кампейн»** в блоке «Локальная студия» — папка, `campaign.json`, `assets.json` и заглушка `maps/world.svg` создадутся автоматически, после чего останется закинуть картинки в `maps/` и `images/`, нажать **«Обновить файлы»**, собрать карты в **«Управлении картами»** и нажать **«Сохранить на диск»**.
+
+Вручную:
+
 1. **Создайте папку** `public/campaigns/<campaign-id>/` — ID должен быть slug из латиницы, цифр, `-` и `_` (например, `second-campaign`).
 2. **Положите внутрь `campaign.json` и карту** в `maps/`. В `campaign.json` укажите `schemaVersion: 1`, `id` (совпадает с ID папки), `name`, `description`, `startMapId` и массив `maps[]`; у корневой карты — `level: "world"`, `parentId: null`, `image: "maps/файл.svg"`, `width`, `height`, `markers`. Для картинок меток создайте `images/` и положите файлы туда.
 3. **Добавьте запись в реестр** `public/campaigns/index.json`: `{ "id": "<campaign-id>", "name": "...", "description": "..." }`. При желании смените `defaultCampaignId`.
@@ -316,4 +337,4 @@ world — Этерния (мир)
 
 ## Дальнейшие этапы
 
-- **Этап 5 выполнен:** проект готов к публикации на GitHub и деплою на Cloudflare Pages.
+- **Этап 5 и Локальная студия Мастера выполнены:** проект готов к публикации на GitHub и деплою на Cloudflare Pages; студия работает только в `npm run dev`.

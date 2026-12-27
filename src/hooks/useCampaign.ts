@@ -18,6 +18,8 @@ export interface UseCampaignResult {
   index: CampaignIndex | null
   error: CampaignLoadError | null
   retry: () => void
+  /** Обновляет базовую кампанию после сохранения campaign.json на диск (без перезагрузки). */
+  applySavedCampaign: (saved: Campaign) => void
 }
 
 type CampaignLoadState =
@@ -50,6 +52,7 @@ async function fetchJson(
     response = await fetch(url, {
       signal,
       headers: { Accept: 'application/json' },
+      cache: 'no-store',
     })
   } catch (error) {
     if (signal.aborted) throw error
@@ -93,6 +96,14 @@ export function useCampaign(campaignIdFromUrl?: string): UseCampaignResult {
 
   const retry = useCallback(() => {
     setAttempt((value) => value + 1)
+  }, [])
+
+  const applySavedCampaign = useCallback((saved: Campaign) => {
+    setState((previous) =>
+      previous.status === 'ready' && previous.campaign.id === saved.id
+        ? { ...previous, campaign: saved }
+        : previous,
+    )
   }, [])
 
   useEffect(() => {
@@ -179,5 +190,6 @@ export function useCampaign(campaignIdFromUrl?: string): UseCampaignResult {
     index: state.index,
     error: state.error,
     retry,
+    applySavedCampaign,
   }
 }

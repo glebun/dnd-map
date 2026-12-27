@@ -4,22 +4,28 @@ import {
   AlertTriangle,
   ArrowLeft,
   Compass,
+  FolderPlus,
   Info,
   LoaderCircle,
+  RefreshCw,
   RotateCcw,
   Shield,
   ShieldCheck,
+  X,
 } from 'lucide-react'
 import { Breadcrumbs } from './components/Breadcrumbs'
 import { CampaignSwitcher } from './components/CampaignSwitcher'
 import { ConfirmDialog } from './components/ConfirmDialog'
+import { CreateCampaignModal } from './components/CreateCampaignModal'
 import { DmToolbar } from './components/DmToolbar'
 import { LocationSidebar, type SidebarLocation } from './components/LocationSidebar'
 import { MapCanvas, type MapFocusRequest } from './components/MapCanvas'
+import { MapManagerModal } from './components/MapManagerModal'
 import { MarkerEditorModal } from './components/MarkerEditorModal'
 import { SearchAndFilterBar, type SearchSelection } from './components/SearchAndFilterBar'
 import { LEVEL_LABELS, UI_TEXT } from './content/uiText'
 import { useCampaign } from './hooks/useCampaign'
+import { useLocalStudio } from './hooks/useLocalStudio'
 import {
   pushMapId,
   replaceMapId,
@@ -42,6 +48,13 @@ import type {
   MarkerFormData,
   MarkerFormValues,
 } from './types/dm'
+import type {
+  DiskSaveStatus,
+  LocalStudioScanResult,
+  LocalStudioScanStatus,
+  MapUpdatePatch,
+  StudioHintState,
+} from './types/localStudio'
 import {
   addMarker,
   buildMarkerFromForm,
@@ -56,7 +69,15 @@ import {
   saveCampaignDraft,
   type DraftStatus,
 } from './utils/campaignDraft'
+import {
+  addCampaignMap,
+  updateCampaignMap,
+} from './utils/campaignMapsEditing'
 import { downloadCampaignJson } from './utils/downloadCampaign'
+import {
+  saveLocalCampaign,
+  scanLocalCampaign,
+} from './utils/localStudioApi'
 import type { SearchScope } from './utils/searchMarkers'
 
 const PRIMARY_BUTTON_CLASS =
@@ -161,6 +182,14 @@ interface CampaignExperienceProps {
   campaigns: CampaignIndex['campaigns']
   requestedMapId: string | undefined
   onSwitchCampaign: (campaignId: string) => void
+  /** Локальная студия доступна только в dev при успешном /__local-studio/ping. */
+  localStudioAvailable: boolean
+  /** Включить DM Mode сразу после создания нового кампейна. */
+  initialDmMode?: boolean
+  studioHint: StudioHintState | null
+  onDismissStudioHint: () => void
+  onCampaignCreated: (campaign: Campaign) => void
+  onCampaignSaved: (campaign: Campaign) => void
 }
 
 function CampaignExperience({
@@ -168,13 +197,21 @@ function CampaignExperience({
   campaigns,
   requestedMapId,
   onSwitchCampaign,
+  localStudioAvailable,
+  initialDmMode = false,
+  studioHint,
+  onDismissStudioHint,
+  onCampaignCreated,
+  onCampaignSaved,
 }: CampaignExperienceProps): ReactElement {
   // Черновик читаем синхронно при первом рендере, чтобы F5 сразу восстановил правки.
   const [draftBootstrap] = useState(() => loadCampaignDraft(campaign.id))
   const [workingCampaign, setWorkingCampaign] = useState<Campaign>(
     () => draftBootstrap?.campaign ?? campaign,
   )
-  const [dmMode, setDmMode] = useState<boolean>(() => draftBootstrap !== null)
+  const [dmMode, setDmMode] = useState<boolean>(
+    () => draftBootstrap !== null || initialDmMode,
+  )
   const [isDirty, setIsDirty] = useState<boolean>(() => draftBootstrap !== null)
   const [draftStatus, setDraftStatus] = useState<DraftStatus>(() =>
     draftBootstrap ? 'saved' : 'idle',
@@ -201,6 +238,15 @@ function CampaignExperience({
   const [dmTool, setDmTool] = useState<DmTool>('move')
   const [markerEditor, setMarkerEditor] = useState<MarkerEditorState | null>(null)
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null)
+
+  // Локальная студия Мастера (только dev): модалки, скан файлов, сохранение на диск
+  const [createCampaignOpen, setCreateCampaignOpen] = useState(false)
+  const [mapManagerOpen, setMapManagerOpen] = useState(false)
+  const [scanResult, setScanResult] = useState<LocalStudioScanResult>({ maps: [], images: [] })
+  const [scanStatus, setScanStatus] = useState<LocalStudioScanStatus>('idle')
+  const [scanVersion, setScanVersion] = useState(0)
+  const [diskSaveStatus, setDiskSaveStatus] = useState<DiskSaveStatus>('idle')
+  const [diskSavedAt, setDiskSavedAt] = useState<number | null>(null)
 
   const showNotice = useCallback((text: string): void => {
     setNotice({ id: Date.now(), text })
@@ -241,6 +287,7 @@ function CampaignExperience({
       if (next === workingCampaign) return false
       setWorkingCampaign(next)
       setIsDirty(true)
+      setDiskSaveStatus('idle')
       return true
     },
     [workingCampaign],
@@ -251,6 +298,8 @@ function CampaignExperience({
     setSelectedMarker(null)
     setFocusRequest(null)
     setMarkerEditor(null)
+    setCreateCampaignOpen(false)
+    setMapManagerOpen(false)
     setDmTool('move')
     pushMapId(mapId)
   }, [])
@@ -293,6 +342,8 @@ function CampaignExperience({
     setDmTool('move')
     setMarkerEditor(null)
     setConfirmDialog(null)
+    setCreateCampaignOpen(false)
+    setMapManagerOpen(false)
   }, [currentMap.id])
 
   const handleFocusComplete = useCallback(
@@ -403,6 +454,8 @@ function CampaignExperience({
       setDmTool('move')
       setMarkerEditor(null)
       setConfirmDialog(null)
+      setCreateCampaignOpen(false)
+      setMapManagerOpen(false)
       setFocusRequest(null)
       if (selectedWasHidden) setSelectedMarker(null)
       return
@@ -416,7 +469,14 @@ function CampaignExperience({
       if (event.repeat || event.isComposing) return
       const isDKey = event.code === 'KeyD' || event.key.toLowerCase() === 'd'
       if (!isDKey) return
-      if (markerEditor !== null || confirmDialog !== null) return
+      if (
+        markerEditor !== null ||
+        confirmDialog !== null ||
+        createCampaignOpen ||
+        mapManagerOpen
+      ) {
+        return
+      }
 
       const target = event.target
       if (target instanceof HTMLElement) {
@@ -431,7 +491,13 @@ function CampaignExperience({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleToggleDmMode, markerEditor, confirmDialog])
+  }, [
+    handleToggleDmMode,
+    markerEditor,
+    confirmDialog,
+    createCampaignOpen,
+    mapManagerOpen,
+  ])
 
   const handleDmToolChange = useCallback((tool: DmTool): void => {
     if (tool === 'add') {
@@ -530,6 +596,99 @@ function CampaignExperience({
     }
   }, [workingCampaign, showNotice])
 
+  // ----- Локальная студия Мастера (только dev) --------------------------------
+
+  const handleOpenCreateCampaign = useCallback((): void => {
+    if (!localStudioAvailable) return
+    setCreateCampaignOpen(true)
+  }, [localStudioAvailable])
+
+  const handleCampaignCreated = useCallback(
+    (created: Campaign): void => {
+      setCreateCampaignOpen(false)
+      onCampaignCreated(created)
+    },
+    [onCampaignCreated],
+  )
+
+  const handleRefreshFiles = useCallback(async (): Promise<void> => {
+    if (!localStudioAvailable) return
+    setScanStatus('scanning')
+    try {
+      const result = await scanLocalCampaign(workingCampaign.id)
+      setScanResult(result)
+      setScanVersion((value) => value + 1)
+      setScanStatus('idle')
+      showNotice(
+        UI_TEXT.studioFilesRefreshed
+          .replace('{maps}', String(result.maps.length))
+          .replace('{images}', String(result.images.length)),
+      )
+    } catch (error) {
+      setScanStatus('error')
+      showNotice(
+        error instanceof Error && error.message ? error.message : UI_TEXT.studioScanError,
+      )
+    }
+  }, [localStudioAvailable, workingCampaign.id, showNotice])
+
+  const handleOpenMapManager = useCallback((): void => {
+    if (!localStudioAvailable) return
+    setMapManagerOpen(true)
+  }, [localStudioAvailable])
+
+  const handleAddCampaignMap = useCallback(
+    (map: CampaignMap): void => {
+      const next = addCampaignMap(workingCampaign, map)
+      if (applyCampaignChange(next)) showNotice(UI_TEXT.studioMapAdded)
+    },
+    [workingCampaign, applyCampaignChange, showNotice],
+  )
+
+  const handleUpdateCampaignMap = useCallback(
+    (mapId: string, patch: MapUpdatePatch): void => {
+      const next = updateCampaignMap(workingCampaign, mapId, patch)
+      if (applyCampaignChange(next)) showNotice(UI_TEXT.studioMapUpdated)
+    },
+    [workingCampaign, applyCampaignChange, showNotice],
+  )
+
+  const handleOpenMapFromManager = useCallback(
+    (mapId: string): void => {
+      setMapManagerOpen(false)
+      navigateToMap(mapId)
+    },
+    [navigateToMap],
+  )
+
+  const handleSaveToDisk = useCallback(async (): Promise<void> => {
+    if (!localStudioAvailable || diskSaveStatus === 'saving') return
+    setDiskSaveStatus('saving')
+    try {
+      const saved = await saveLocalCampaign(workingCampaign.id, workingCampaign)
+      clearCampaignDraft(workingCampaign.id)
+      setWorkingCampaign(saved)
+      setIsDirty(false)
+      setDraftStatus('idle')
+      setDraftSavedAt(null)
+      setDiskSaveStatus('saved')
+      setDiskSavedAt(Date.now())
+      onCampaignSaved(saved)
+      showNotice(UI_TEXT.studioSavedToDisk)
+    } catch (error) {
+      setDiskSaveStatus('error')
+      showNotice(
+        error instanceof Error && error.message ? error.message : UI_TEXT.studioSaveError,
+      )
+    }
+  }, [
+    localStudioAvailable,
+    diskSaveStatus,
+    workingCampaign,
+    onCampaignSaved,
+    showNotice,
+  ])
+
   const handleConfirmDialog = useCallback((): void => {
     if (!confirmDialog) return
     if (confirmDialog.kind === 'delete') {
@@ -549,10 +708,14 @@ function CampaignExperience({
       setIsDirty(false)
       setDraftStatus('idle')
       setDraftSavedAt(null)
+      setDiskSaveStatus('idle')
+      setDiskSavedAt(null)
       setSelectedMarker(null)
       setFocusRequest(null)
       setMarkerEditor(null)
       setDmTool('move')
+      setCreateCampaignOpen(false)
+      setMapManagerOpen(false)
       showNotice(UI_TEXT.toastDraftReset)
     }
     setConfirmDialog(null)
@@ -592,6 +755,18 @@ function CampaignExperience({
         return
       }
 
+      // 2a. Модальные окна Локальной студии Мастера.
+      if (createCampaignOpen) {
+        event.preventDefault()
+        setCreateCampaignOpen(false)
+        return
+      }
+      if (mapManagerOpen) {
+        event.preventDefault()
+        setMapManagerOpen(false)
+        return
+      }
+
       // 3. Открытая боковая панель закрывается (даже если фокус в поиске).
       if (hasSidebarOpen) {
         event.preventDefault()
@@ -621,7 +796,17 @@ function CampaignExperience({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [confirmDialog, markerEditor, hasSidebarOpen, dmMode, dmTool, parentId, navigateToMap])
+  }, [
+    confirmDialog,
+    markerEditor,
+    createCampaignOpen,
+    mapManagerOpen,
+    hasSidebarOpen,
+    dmMode,
+    dmTool,
+    parentId,
+    navigateToMap,
+  ])
 
   const handleBack = (): void => {
     if (parentId !== null) navigateToMap(parentId)
@@ -635,8 +820,12 @@ function CampaignExperience({
       setSelectedMarker(null)
       setMarkerEditor(null)
       setConfirmDialog(null)
+      setCreateCampaignOpen(false)
+      setMapManagerOpen(false)
       setFocusRequest(null)
       setQuery('')
+      setDiskSaveStatus('idle')
+      setDiskSavedAt(null)
       onSwitchCampaign(campaignId)
     },
     [workingCampaign.id, onSwitchCampaign],
@@ -734,6 +923,44 @@ function CampaignExperience({
         </div>
       )}
 
+      {studioHint !== null && studioHint.campaignId === workingCampaign.id && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="relative z-[1150] flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#7a5f3f]/50 bg-[#2f2114] px-4 py-2.5 text-sm text-[#f2dfbd] sm:px-6"
+        >
+          <FolderPlus aria-hidden="true" className="size-4 shrink-0 text-[#e3bd72]" />
+          <p className="min-w-0 flex-1 basis-[260px] break-words leading-relaxed">
+            {UI_TEXT.studioCreatedHint.replace('{id}', workingCampaign.id)}
+          </p>
+          {localStudioAvailable && (
+            <button
+              type="button"
+              onClick={() => {
+                void handleRefreshFiles()
+              }}
+              disabled={scanStatus === 'scanning'}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#e3bd72]/55 bg-[#e3bd72]/12 px-2.5 py-1.5 text-xs font-semibold text-[#f3d694] transition-colors hover:border-[#e3bd72]/80 hover:bg-[#e3bd72]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-wait disabled:opacity-60"
+            >
+              <RefreshCw
+                aria-hidden="true"
+                className={`size-3.5 ${scanStatus === 'scanning' ? 'animate-spin' : ''}`}
+              />
+              {scanStatus === 'scanning' ? UI_TEXT.studioScanning : UI_TEXT.studioRefreshFiles}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onDismissStudioHint}
+            aria-label={UI_TEXT.studioDismissHint}
+            title={UI_TEXT.studioDismissHint}
+            className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#bfa888] transition-colors hover:bg-[#3a291b] hover:text-[#f7e7c9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+      )}
+
       <SearchAndFilterBar
         maps={workingCampaign.maps}
         currentMap={currentMap}
@@ -774,6 +1001,18 @@ function CampaignExperience({
             draftSavedAt={draftSavedAt}
             onReset={handleResetRequest}
             onExport={handleExport}
+            localStudio={localStudioAvailable}
+            scanStatus={scanStatus}
+            diskSaveStatus={diskSaveStatus}
+            diskSavedAt={diskSavedAt}
+            onNewCampaign={handleOpenCreateCampaign}
+            onRefreshFiles={() => {
+              void handleRefreshFiles()
+            }}
+            onOpenMapManager={handleOpenMapManager}
+            onSaveToDisk={() => {
+              void handleSaveToDisk()
+            }}
           />
         )}
 
@@ -796,8 +1035,32 @@ function CampaignExperience({
           campaign={workingCampaign}
           currentMap={currentMap}
           initialValues={editorInitialValues}
+          assetRefreshKey={scanVersion}
           onSave={handleEditorSave}
           onCancel={handleEditorCancel}
+        />
+      )}
+
+      {localStudioAvailable && createCampaignOpen && (
+        <CreateCampaignModal
+          existingIds={campaigns.map((item) => item.id)}
+          onClose={() => setCreateCampaignOpen(false)}
+          onCreated={handleCampaignCreated}
+        />
+      )}
+
+      {localStudioAvailable && mapManagerOpen && (
+        <MapManagerModal
+          campaign={workingCampaign}
+          mapFiles={scanResult.maps}
+          scanVersion={scanVersion}
+          scanStatus={scanStatus}
+          currentMapId={currentMap.id}
+          onRefreshFiles={handleRefreshFiles}
+          onOpenMap={handleOpenMapFromManager}
+          onAddMap={handleAddCampaignMap}
+          onUpdateMap={handleUpdateCampaignMap}
+          onClose={() => setMapManagerOpen(false)}
         />
       )}
 
@@ -845,7 +1108,28 @@ function CampaignExperience({
 
 export default function App(): ReactElement {
   const { campaignId: requestedCampaignId, mapId: requestedMapId } = useUrlLocation()
-  const { status, campaign, index, error, retry } = useCampaign(requestedCampaignId)
+  const { status, campaign, index, error, retry, applySavedCampaign } =
+    useCampaign(requestedCampaignId)
+  const localStudio = useLocalStudio()
+  const [studioHint, setStudioHint] = useState<StudioHintState | null>(null)
+  const [autoDmCampaignId, setAutoDmCampaignId] = useState<string | null>(null)
+
+  const handleCampaignCreated = useCallback((created: Campaign): void => {
+    setStudioHint({ campaignId: created.id })
+    setAutoDmCampaignId(created.id)
+    switchCampaign(created.id)
+  }, [])
+
+  const handleDismissStudioHint = useCallback((): void => {
+    setStudioHint(null)
+  }, [])
+
+  // DM Mode для только что созданного кампейна включается один раз при первом монтировании.
+  useEffect(() => {
+    if (status === 'ready' && campaign !== null && autoDmCampaignId === campaign.id) {
+      setAutoDmCampaignId(null)
+    }
+  }, [status, campaign, autoDmCampaignId])
 
   // При смене ?campaign= (переключатель или кнопки браузера) useCampaign ещё
   // хранит предыдущую кампанию до срабатывания эффекта. Не рендерим старый
@@ -912,6 +1196,12 @@ export default function App(): ReactElement {
       campaigns={index?.campaigns ?? []}
       requestedMapId={requestedMapId}
       onSwitchCampaign={switchCampaign}
+      localStudioAvailable={localStudio.available}
+      initialDmMode={autoDmCampaignId === campaign.id}
+      studioHint={studioHint && studioHint.campaignId === campaign.id ? studioHint : null}
+      onDismissStudioHint={handleDismissStudioHint}
+      onCampaignCreated={handleCampaignCreated}
+      onCampaignSaved={applySavedCampaign}
     />
   )
 }

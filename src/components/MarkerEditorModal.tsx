@@ -16,7 +16,11 @@ import type {
   MarkerFormValues,
 } from '../types/dm'
 import { validateMarkerForm } from '../utils/campaignEditing'
-import { campaignMarkerImageUrl, isExternalImageUrl } from '../utils/campaignUrls'
+import {
+  campaignMarkerImageUrl,
+  isExternalImageUrl,
+  withCacheVersion,
+} from '../utils/campaignUrls'
 import { ImagePicker } from './ImagePicker'
 
 export interface MarkerEditorModalProps {
@@ -24,6 +28,8 @@ export interface MarkerEditorModalProps {
   campaign: Campaign
   currentMap: CampaignMap
   initialValues: MarkerFormValues
+  /** Версия после «Обновить файлы»: перезагружает assets.json и превью в галерее. */
+  assetRefreshKey?: number
   onSave: (data: MarkerFormData) => void
   onCancel: () => void
 }
@@ -43,6 +49,7 @@ export function MarkerEditorModal({
   campaign,
   currentMap,
   initialValues,
+  assetRefreshKey = 0,
   onSave,
   onCancel,
 }: MarkerEditorModalProps): ReactElement {
@@ -54,11 +61,10 @@ export function MarkerEditorModal({
   const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null)
 
   const currentImage = values.image.trim()
-  const previewUrl = currentImage
-    ? campaignMarkerImageUrl(campaign.id, currentImage)
-    : null
-  const previewBroken = previewUrl !== null && failedPreviewUrl === previewUrl
   const isExternalImage = currentImage.length > 0 && isExternalImageUrl(currentImage)
+  const previewBase = currentImage ? campaignMarkerImageUrl(campaign.id, currentImage) : null
+  const previewUrl = isExternalImage ? previewBase : withCacheVersion(previewBase, assetRefreshKey)
+  const previewBroken = previewUrl !== null && failedPreviewUrl === previewUrl
   const imageDisplayName = isExternalImage
     ? currentImage
     : currentImage.includes('/')
@@ -391,6 +397,7 @@ export function MarkerEditorModal({
                         selectedImage={values.image}
                         onSelect={handleSelectImage}
                         onClose={() => setGalleryOpen(false)}
+                        refreshKey={assetRefreshKey}
                       />
                     </div>
                   )}

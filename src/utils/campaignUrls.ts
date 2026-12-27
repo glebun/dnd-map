@@ -38,6 +38,17 @@ export function campaignMapImageUrl(campaignId: string, imagePath: string): stri
   return assetUrl(`campaigns/${campaignId}/${imagePath}`)
 }
 
+/** Добавляет ?v=<version> к URL, чтобы сбросить кэш превью после пересканирования файлов. */
+export function withCacheVersion(
+  url: string | null | undefined,
+  version: number,
+): string | null {
+  if (!url) return null
+  if (!version) return url
+  const separator = url.includes('?') ? '&' : '?'
+  return `${url}${separator}v=${version}`
+}
+
 /**
  * Проверяет, что строка — корректный внешний HTTP(S)-URL изображения.
  * Протокол-относительные `//host/...`, `data:` и `javascript:` не считаются внешними.
