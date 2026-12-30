@@ -5,7 +5,7 @@ import type { MapLevel } from '../types/campaign'
  * Держим их в одном месте, чтобы позже вынести в i18n без поиска по компонентам.
  */
 export const UI_TEXT = {
-  appName: 'Картограф',
+  appName: 'Карта мира',
   appTagline: 'Путеводитель приключений',
   loadingCampaign: 'Проявляем свитки...',
   errorIndexTitle: 'Реестр недоступен',

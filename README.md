@@ -104,9 +104,10 @@ npm run index-assets  # вручную пересобрать assets.json во �
 
 - В `vite.config.ts` явно задано `base: '/'` — Cloudflare Pages раздаёт сайт из корня домена.
 - Настройки проекта в Cloudflare Pages:
-  - **Build command:** `npm run build` (перед Vite автоматически сработает `prebuild` → `npm run index-assets`, который пересоберёт `assets.json` всех кампейнов);
+  - **Build command:** `npm run build` (перед Vite автоматически сработает `prebuild` → `npm run index-assets`, который соберёт галереи карты и дневника);
   - **Build output directory:** `dist`;
-  - **Root directory:** корень репозитория.
+  - **Root directory:** корень репозитория, где лежит `functions/api/master-session.js`.
+  - В **Settings → Variables and Secrets** добавьте секреты `MASTER_PASSWORD` и `MASTER_SESSION_SECRET` (случайная строка длиной от 32 символов) для нужной среды и выполните новый деплой. Для Vite dev и preview используйте игнорируемый Git файл `.env.local`.
 - Роутинг построен на query-параметрах (`/?campaign=<id>&map=<id>`), поэтому `_redirects` не требуется: путь всегда `/`, а `index.html` отдаётся Cloudflare Pages напрямую.
 - `public/_headers` отключает долгое кэширование для `campaigns/index.json`, `campaigns/*/campaign.json` и `campaigns/*/assets.json`, чтобы после деплоя изменения подхватывались сразу.
 - Локальная проверка production-сборки: `npm run build` → `npm run preview` (например, `http://127.0.0.1:4173/?campaign=second-campaign`). На preview проверяются `campaigns/index.json`, оба `campaign.json`, `assets.json`, `maps/*.svg`, `images/*.svg` и переключение кампейнов.
@@ -338,3 +339,22 @@ world — Этерния (мир)
 ## Дальнейшие этапы
 
 - **Этап 5 и Локальная студия Мастера выполнены:** проект готов к публикации на GitHub и деплою на Cloudflare Pages; студия работает только в `npm run dev`.
+
+## My Journey
+
+Главная страница объединяет карту, дневник персонажей и испытания. Прямые ссылки с `?campaign=…&map=…` открывают карту.
+
+В дневнике игрокам доступны записи из `public/journal/characters.json`. Режим Мастера позволяет добавлять персонажей, редактировать открытое описание и хранить личные заметки. В поле заметок можно выделить фрагмент и скопировать его в открытое описание. Черновики и личные заметки дневника сохраняются в браузере Мастера. Вход на всех страницах открывается через Shift+D или кнопку-щит в шапке. Режим Мастера защищает интерфейс редактирования. Данные карт, помещённые в `public/campaigns`, доступны по прямым ссылкам.
+
+Чтобы обновить дневник для игроков, скачайте открытые досье, замените ими `public/journal/characters.json` и опубликуйте сборку. При запуске на `localhost` через `npm run dev` кнопка «Опубликовать локально» записывает открытые досье сразу в файл. Скрытые досье и личные заметки в этот файл не попадают.
+
+Портреты для дневника положите в `public/journal/portraits/`. Вложенные папки поддерживаются. Скрипт сборки обновит `public/journal/portraits.json`, и после деплоя картинки появятся в редакторе досье по кнопке «Выбрать портрет». Картинки для меток карты по-прежнему лежат в `public/campaigns/<campaign-id>/images/` и показываются в отдельной галерее каждой кампании.
+
+Демонстрационные портреты — иллюстрации ролей из общественного достояния. Источники Wikimedia Commons:
+
+- [«Магический круг», Джон Уильям Уотерхаус](https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_Magic_Circle_(cropped).JPG)
+- [«Смеющийся кавалер», Франс Халс](https://commons.wikimedia.org/wiki/File:Frans_Hals_%E2%80%93_The_Laughing_Cavalier.jpg)
+- [«Жанна д’Арк», Джон Эверетт Милле](https://commons.wikimedia.org/wiki/File:Joan_of_Arc_-_John_Everett_Millais_(cropped).jpg)
+- [«Чародей Мерлин», Говард Пайл](https://commons.wikimedia.org/wiki/File:Arthur-Pyle_The_Enchanter_Merlin.JPG)
+
+В испытаниях можно открыть подсказку «Как играть», выбрать сложность и открыть ссылку на выбранную игру. Для замка настройте угол ползунком или перетащите указатель на циферблате и нажмите «Повернуть». Для карманной кражи удерживайте кнопку действия на зелёном сигнале и отпускайте её на жёлтом. Удержание на красном заканчивает попытку.

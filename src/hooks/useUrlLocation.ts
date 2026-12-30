@@ -103,6 +103,7 @@ export function switchCampaign(campaignId: string): boolean {
 
 export function resetToDefaultCampaign(): boolean {
   return changeUrl('replace', (params) => {
+    params.set('section', 'map')
     params.delete('campaign')
     params.delete('map')
   })

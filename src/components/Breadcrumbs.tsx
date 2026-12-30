@@ -34,7 +34,7 @@ export function Breadcrumbs({
               {index > 0 && (
                 <li
                   aria-hidden="true"
-                  className="flex shrink-0 items-center px-0.5 text-[#8e7659]"
+                  className="flex shrink-0 items-center px-0.5 text-[#517096]"
                 >
                   <ChevronRight className="size-4" />
                 </li>
@@ -43,7 +43,7 @@ export function Breadcrumbs({
                 {isCurrent ? (
                   <span
                     aria-current="page"
-                    className="inline-flex rounded-md bg-[#3a291b] px-2.5 py-1.5 font-display text-[15px] font-semibold text-[#f5d999] shadow-inner"
+                    className="inline-flex rounded-md bg-[#1c2f45] px-2.5 py-1.5 font-display text-[15px] font-semibold text-[#a0c3ee] shadow-inner"
                   >
                     {map.name}
                   </span>
@@ -51,7 +51,7 @@ export function Breadcrumbs({
                   <button
                     type="button"
                     onClick={() => onNavigate(map.id)}
-                    className="inline-flex cursor-pointer rounded-md px-2.5 py-1.5 text-[#d8c5a5] transition-colors hover:bg-[#33241a] hover:text-[#fff2d6] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d9b36e]"
+                    className="inline-flex cursor-pointer rounded-md px-2.5 py-1.5 text-[#a9bcd4] transition-colors hover:bg-[#1a2b40] hover:text-[#dbe9fa] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#769fd1]"
                   >
                     {map.name}
                   </button>

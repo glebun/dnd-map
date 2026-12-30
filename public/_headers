@@ -8,3 +8,9 @@
 
 /campaigns/*/assets.json
   Cache-Control: public, max-age=0, must-revalidate
+
+/journal/characters.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/journal/portraits.json
+  Cache-Control: public, max-age=0, must-revalidate

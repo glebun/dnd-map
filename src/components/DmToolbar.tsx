@@ -77,13 +77,13 @@ export function DmToolbar({
 
   let statusText: string = UI_TEXT.dmDraftIdle
   let StatusIcon = Save
-  let statusColor = 'text-[#a58f72]'
+  let statusColor = 'text-[#6988ae]'
   let statusSpinning = false
 
   if (localStudio && isSavingToDisk) {
     statusText = UI_TEXT.studioSaving
     StatusIcon = LoaderCircle
-    statusColor = 'text-[#e3bd72]'
+    statusColor = 'text-[#7aa6db]'
     statusSpinning = true
   } else if (localStudio && diskSaveStatus === 'error') {
     statusText = UI_TEXT.studioSaveError
@@ -106,10 +106,10 @@ export function DmToolbar({
   return (
     <section
       aria-label={UI_TEXT.dmToolbarAria}
-      className="dm-toolbar absolute bottom-3 left-3 z-[1060] w-[min(420px,calc(100vw-24px))] rounded-2xl border border-[#b38b52]/60 bg-[#1d150f]/95 p-2.5 shadow-[0_18px_45px_rgba(0,0,0,0.55)] backdrop-blur-md"
+      className="dm-toolbar absolute bottom-3 left-3 z-[1060] w-[min(420px,calc(100vw-24px))] rounded-2xl border border-[#597eac]/60 bg-[#101b28]/95 p-2.5 shadow-[0_18px_45px_rgba(0,0,0,0.55)] backdrop-blur-md"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#e3bd72]/45 bg-[#e3bd72]/10 px-2.5 py-1 text-[10px] font-bold tracking-[0.13em] text-[#efd190] uppercase">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#7aa6db]/45 bg-[#7aa6db]/10 px-2.5 py-1 text-[10px] font-bold tracking-[0.13em] text-[#97bbe8] uppercase">
           <ShieldCheck aria-hidden="true" className="size-3.5" />
           {UI_TEXT.dmToolbarTitle}
         </span>
@@ -127,15 +127,15 @@ export function DmToolbar({
         </span>
       </div>
 
-      <div className="mt-2 flex items-center rounded-lg border border-[#8f6f47]/50 bg-[#120e0a]/80 p-0.5">
+      <div className="mt-2 flex items-center rounded-lg border border-[#4b688b]/50 bg-[#0c141d]/80 p-0.5">
         <button
           type="button"
           aria-pressed={tool === 'move'}
           onClick={() => onToolChange('move')}
-          className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#e3bd72] ${
+          className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#7aa6db] ${
             tool === 'move'
-              ? 'bg-[#e3bd72] text-[#23160a] shadow-sm'
-              : 'text-[#c9b393] hover:bg-[#2b1d13] hover:text-[#f7e7c9]'
+              ? 'bg-[#7aa6db] text-[#0f1c2b] shadow-sm'
+              : 'text-[#96acc6] hover:bg-[#162435] hover:text-[#ccdef4]'
           }`}
         >
           <Move aria-hidden="true" className="size-3.5" />
@@ -145,10 +145,10 @@ export function DmToolbar({
           type="button"
           aria-pressed={isAddMode}
           onClick={() => onToolChange('add')}
-          className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#e3bd72] ${
+          className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#7aa6db] ${
             isAddMode
-              ? 'bg-[#e3bd72] text-[#23160a] shadow-sm'
-              : 'text-[#c9b393] hover:bg-[#2b1d13] hover:text-[#f7e7c9]'
+              ? 'bg-[#7aa6db] text-[#0f1c2b] shadow-sm'
+              : 'text-[#96acc6] hover:bg-[#162435] hover:text-[#ccdef4]'
           }`}
         >
           <MapPinPlus aria-hidden="true" className="size-3.5" />
@@ -158,24 +158,24 @@ export function DmToolbar({
 
       <p
         className={`mt-1.5 flex items-start gap-1.5 text-[11px] leading-snug ${
-          isAddMode ? 'text-[#f0d193]' : 'text-[#b39d7f]'
+          isAddMode ? 'text-[#9abee9]' : 'text-[#7a96b8]'
         }`}
       >
         {isAddMode ? (
-          <Crosshair aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#e3bd72]" />
+          <Crosshair aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#7aa6db]" />
         ) : (
           <MousePointerClick
             aria-hidden="true"
-            className="mt-0.5 size-3.5 shrink-0 text-[#c9a46a]"
+            className="mt-0.5 size-3.5 shrink-0 text-[#7195c2]"
           />
         )}
         <span>{isAddMode ? UI_TEXT.dmToolAddHint : UI_TEXT.dmToolMoveHint}</span>
       </p>
 
       {localStudio && (
-        <div className="mt-2.5 border-t border-[#8a6d4a]/30 pt-2.5">
-          <div className="flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.14em] text-[#b79a72] uppercase">
-            <HardDriveDownload aria-hidden="true" className="size-3 text-[#d9b36e]" />
+        <div className="mt-2.5 border-t border-[#4a678a]/30 pt-2.5">
+          <div className="flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.14em] text-[#7591b4] uppercase">
+            <HardDriveDownload aria-hidden="true" className="size-3 text-[#769fd1]" />
             {UI_TEXT.studioLocalBadge}
           </div>
 
@@ -184,20 +184,20 @@ export function DmToolbar({
               type="button"
               onClick={onNewCampaign}
               disabled={isSavingToDisk}
-              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#8f6f47]/55 bg-[#1d150f]/80 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#ecdaba] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#2b1d13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#4b688b]/55 bg-[#101b28]/80 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#bed1e8] transition-colors hover:border-[#7195c2]/80 hover:bg-[#162435] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <Plus aria-hidden="true" className="size-3.5 shrink-0 text-[#e3bd72]" />
+              <Plus aria-hidden="true" className="size-3.5 shrink-0 text-[#7aa6db]" />
               {UI_TEXT.studioNewCampaign}
             </button>
             <button
               type="button"
               onClick={onRefreshFiles}
               disabled={isScanning || isSavingToDisk}
-              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#8f6f47]/55 bg-[#1d150f]/80 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#ecdaba] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#2b1d13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-wait disabled:opacity-55"
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#4b688b]/55 bg-[#101b28]/80 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#bed1e8] transition-colors hover:border-[#7195c2]/80 hover:bg-[#162435] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-wait disabled:opacity-55"
             >
               <RefreshCw
                 aria-hidden="true"
-                className={`size-3.5 shrink-0 text-[#c9a46a] ${isScanning ? 'animate-spin' : ''}`}
+                className={`size-3.5 shrink-0 text-[#7195c2] ${isScanning ? 'animate-spin' : ''}`}
               />
               {isScanning ? UI_TEXT.studioScanning : UI_TEXT.studioRefreshFiles}
             </button>
@@ -207,9 +207,9 @@ export function DmToolbar({
             type="button"
             onClick={onOpenMapManager}
             disabled={isSavingToDisk}
-            className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#8f6f47]/55 bg-[#1d150f]/80 px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#ecdaba] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#2b1d13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-not-allowed disabled:opacity-45"
+            className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#4b688b]/55 bg-[#101b28]/80 px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#bed1e8] transition-colors hover:border-[#7195c2]/80 hover:bg-[#162435] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <MapIcon aria-hidden="true" className="size-3.5 shrink-0 text-[#c9a46a]" />
+            <MapIcon aria-hidden="true" className="size-3.5 shrink-0 text-[#7195c2]" />
             {UI_TEXT.studioMapManager}
           </button>
 
@@ -217,7 +217,7 @@ export function DmToolbar({
             type="button"
             onClick={onSaveToDisk}
             disabled={isSavingToDisk}
-            className="sidebar-cta mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#f2d391]/55 px-3 py-2 font-display text-[17px] font-bold text-[#26180b] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2] active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+            className="sidebar-cta mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#98bdeb]/55 px-3 py-2 font-display text-[17px] font-bold text-[#101d2d] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1] active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
           >
             {isSavingToDisk ? (
               <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
@@ -229,12 +229,12 @@ export function DmToolbar({
         </div>
       )}
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#8a6d4a]/30 pt-2.5">
+      <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#4a678a]/30 pt-2.5">
         <button
           type="button"
           onClick={onReset}
           disabled={!isDirty || isSavingToDisk}
-          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#8d7050]/65 bg-[#2b1d13]/80 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#ecdaba] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#8d7050]/65 disabled:hover:bg-[#2b1d13]/80"
+          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#4d6b90]/65 bg-[#162435]/80 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#bed1e8] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#4d6b90]/65 disabled:hover:bg-[#162435]/80"
         >
           <RotateCcw aria-hidden="true" className="size-3.5 shrink-0" />
           {UI_TEXT.dmReset}
@@ -244,10 +244,10 @@ export function DmToolbar({
           onClick={onExport}
           disabled={isSavingToDisk}
           title={localStudio ? 'Запасной вариант: скачать campaign.json файлом' : undefined}
-          className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-bold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-bold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${
             localStudio
-              ? 'border-[#8d7050]/65 bg-[#2b1d13]/80 text-[#ecdaba] hover:border-[#c9a46a]/80 hover:bg-[#3a291b]'
-              : 'sidebar-cta border-[#f2d391]/55 text-[#26180b] hover:brightness-105'
+              ? 'border-[#4d6b90]/65 bg-[#162435]/80 text-[#bed1e8] hover:border-[#7195c2]/80 hover:bg-[#1c2f45]'
+              : 'sidebar-cta border-[#98bdeb]/55 text-[#101d2d] hover:brightness-105'
           }`}
         >
           <Download aria-hidden="true" className="size-3.5 shrink-0" />

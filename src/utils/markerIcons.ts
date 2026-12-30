@@ -67,7 +67,7 @@ function buildPinHtml(
   return `<span class="dnd-pin dnd-pin--${isPortal ? 'portal' : 'poi'}${isSealed ? ' dnd-pin--sealed' : ''}${hidden ? ' dnd-pin--hidden' : ''}" data-category="${category}">
   <span class="dnd-pin__halo" aria-hidden="true"></span>
   <svg class="dnd-pin__shape" viewBox="0 0 44 52" aria-hidden="true" focusable="false">
-    <path d="M22 51.2C18.7 43.6 5.8 34.6 5.8 22C5.8 12.2 13 5.2 22 5.2C31 5.2 38.2 12.2 38.2 22C38.2 34.6 25.3 43.6 22 51.2Z" fill="#1b1410" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M22 51.2C18.7 43.6 5.8 34.6 5.8 22C5.8 12.2 13 5.2 22 5.2C31 5.2 38.2 12.2 38.2 22C38.2 34.6 25.3 43.6 22 51.2Z" fill="#101b28" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
   </svg>
   <span class="dnd-pin__disc" aria-hidden="true">${iconSvg}${lockBadge}${hiddenBadge}</span>
 </span>`

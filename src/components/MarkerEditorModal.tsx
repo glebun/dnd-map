@@ -35,13 +35,13 @@ export interface MarkerEditorModalProps {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border bg-[#120e0a]/90 px-3 py-2 text-sm text-[#f4ead7] outline-none transition-colors placeholder:text-[#bfa888]/45 focus:border-[#e3bd72]/80 focus:ring-1 focus:ring-[#e3bd72]/30'
+  'w-full rounded-lg border bg-[#0c141d]/90 px-3 py-2 text-sm text-[#d9e4f2] outline-none transition-colors placeholder:text-[#88a1bf]/45 focus:border-[#7aa6db]/80 focus:ring-1 focus:ring-[#7aa6db]/30'
 
 const LABEL_CLASS =
-  'mb-1.5 block text-[11px] font-semibold tracking-[0.13em] text-[#c3a57c] uppercase'
+  'mb-1.5 block text-[11px] font-semibold tracking-[0.13em] text-[#819cbe] uppercase'
 
 function fieldClass(hasError: boolean, extra = ''): string {
-  return `${INPUT_CLASS} ${extra} ${hasError ? 'border-[#c56f58]/80' : 'border-[#8f6f47]/50'}`
+  return `${INPUT_CLASS} ${extra} ${hasError ? 'border-[#c56f58]/80' : 'border-[#4b688b]/50'}`
 }
 
 export function MarkerEditorModal({
@@ -119,12 +119,12 @@ export function MarkerEditorModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[92dvh] w-full max-w-[670px] flex-col overflow-hidden rounded-2xl border border-[#b38b52]/55 bg-[#1d150f] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
+        className="flex max-h-[92dvh] w-full max-w-[670px] flex-col overflow-hidden rounded-2xl border border-[#597eac]/55 bg-[#101b28] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
       >
         {/* Закреплённая шапка */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#b38b52]/30 bg-[#261a11]/80 px-4 py-3.5 sm:px-5">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#597eac]/30 bg-[#142030]/80 px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#e3bd72]/40 bg-[#2f2014] text-[#e3bd72]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#7aa6db]/40 bg-[#172639] text-[#7aa6db]">
               {mode === 'create' ? (
                 <Plus aria-hidden="true" className="size-[18px]" />
               ) : (
@@ -134,11 +134,11 @@ export function MarkerEditorModal({
             <div className="min-w-0">
               <h2
                 id={titleId}
-                className="truncate font-display text-[25px] leading-tight font-bold text-[#f8ead2] sm:text-[28px]"
+                className="truncate font-display text-[25px] leading-tight font-bold text-[#d5e3f5] sm:text-[28px]"
               >
                 {title}
               </h2>
-              <p className="truncate text-[11px] tracking-[0.08em] text-[#b79a72] uppercase">
+              <p className="truncate text-[11px] tracking-[0.08em] text-[#7591b4] uppercase">
                 {currentMap.name} · {currentMap.width}×{currentMap.height}
               </p>
             </div>
@@ -148,7 +148,7 @@ export function MarkerEditorModal({
             onClick={onCancel}
             aria-label={UI_TEXT.editorClose}
             title={UI_TEXT.editorClose}
-            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#8d7050]/45 bg-[#1b1410]/70 text-[#d9c3a1] transition-colors hover:border-[#e3bd72]/70 hover:bg-[#3a291b] hover:text-[#fff0d2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#4d6b90]/45 bg-[#101b28]/70 text-[#a5bbd5] transition-colors hover:border-[#7aa6db]/70 hover:bg-[#1c2f45] hover:text-[#d7e7fa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
           >
             <X aria-hidden="true" className="size-[18px]" />
           </button>
@@ -162,7 +162,7 @@ export function MarkerEditorModal({
         >
           <div className="sidebar-scroll min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
             {mode === 'create' && (
-              <p className="mb-4 rounded-lg border border-[#e3bd72]/25 bg-[#2b1d13]/60 px-3 py-2 text-xs leading-relaxed text-[#d9bd8d]">
+              <p className="mb-4 rounded-lg border border-[#7aa6db]/25 bg-[#162435]/60 px-3 py-2 text-xs leading-relaxed text-[#93b0d3]">
                 {UI_TEXT.editorNewMarkerHint}
               </p>
             )}
@@ -256,7 +256,7 @@ export function MarkerEditorModal({
               <div className="sm:col-span-2">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className={LABEL_CLASS}>{UI_TEXT.fieldCoords}</span>
-                  <span className="mb-1.5 text-[11px] text-[#9d876b]">
+                  <span className="mb-1.5 text-[11px] text-[#5f80a9]">
                     {currentMap.width}×{currentMap.height} px
                   </span>
                 </div>
@@ -264,7 +264,7 @@ export function MarkerEditorModal({
                   <div>
                     <label
                       htmlFor="marker-coord-y"
-                      className="mb-1 block text-xs text-[#b79a72]"
+                      className="mb-1 block text-xs text-[#7591b4]"
                     >
                       y
                     </label>
@@ -284,7 +284,7 @@ export function MarkerEditorModal({
                   <div>
                     <label
                       htmlFor="marker-coord-x"
-                      className="mb-1 block text-xs text-[#b79a72]"
+                      className="mb-1 block text-xs text-[#7591b4]"
                     >
                       x
                     </label>
@@ -302,7 +302,7 @@ export function MarkerEditorModal({
                     />
                   </div>
                 </div>
-                <p id="marker-coords-hint" className="mt-1.5 text-[11px] text-[#9d876b]">
+                <p id="marker-coords-hint" className="mt-1.5 text-[11px] text-[#5f80a9]">
                   {coordsHint}
                 </p>
                 {errors.coords && (
@@ -312,9 +312,9 @@ export function MarkerEditorModal({
 
               <div className="sm:col-span-2">
                 <span className={LABEL_CLASS}>{UI_TEXT.imageFieldTitle}</span>
-                <div className="rounded-xl border border-[#8f6f47]/45 bg-[#17110c]/55 p-3">
+                <div className="rounded-xl border border-[#4b688b]/45 bg-[#0e1722]/55 p-3">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <div className="sidebar-illustration relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-[#8f6f47]/45 sm:w-[210px]">
+                    <div className="sidebar-illustration relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-[#4b688b]/45 sm:w-[210px]">
                       {previewUrl && !previewBroken ? (
                         <img
                           key={previewUrl}
@@ -326,7 +326,7 @@ export function MarkerEditorModal({
                           onError={() => setFailedPreviewUrl(previewUrl)}
                         />
                       ) : (
-                        <div className="relative flex h-full w-full flex-col items-center justify-center gap-1.5 px-3 text-center text-[#9d876b]">
+                        <div className="relative flex h-full w-full flex-col items-center justify-center gap-1.5 px-3 text-center text-[#5f80a9]">
                           <Images
                             aria-hidden="true"
                             strokeWidth={1.2}
@@ -340,20 +340,20 @@ export function MarkerEditorModal({
                     </div>
 
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      <p className="text-xs leading-relaxed text-[#b29c7f]">
+                      <p className="text-xs leading-relaxed text-[#7a95b7]">
                         {UI_TEXT.imageFieldHint}
                       </p>
 
                       {currentImage.length > 0 && (
-                        <p className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] text-[#d6c2a2]">
+                        <p className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] text-[#a6bad2]">
                           <span
-                            className="max-w-full truncate font-mono text-[11px] text-[#e6cf9f]"
+                            className="max-w-full truncate font-mono text-[11px] text-[#a4bfe1]"
                             title={currentImage}
                           >
                             {imageDisplayName}
                           </span>
                           {isExternalImage && (
-                            <span className="shrink-0 rounded-full border border-[#e3bd72]/45 bg-[#e3bd72]/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.08em] text-[#efd190] uppercase">
+                            <span className="shrink-0 rounded-full border border-[#7aa6db]/45 bg-[#7aa6db]/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.08em] text-[#97bbe8] uppercase">
                               {UI_TEXT.externalBadge}
                             </span>
                           )}
@@ -365,7 +365,7 @@ export function MarkerEditorModal({
                           type="button"
                           onClick={() => setGalleryOpen((value) => !value)}
                           aria-expanded={galleryOpen}
-                          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e3bd72]/55 bg-[#e3bd72]/10 px-3 py-2 text-xs font-semibold text-[#f3d694] transition-colors hover:border-[#e3bd72]/80 hover:bg-[#e3bd72]/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+                          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#7aa6db]/55 bg-[#7aa6db]/10 px-3 py-2 text-xs font-semibold text-[#9bbfec] transition-colors hover:border-[#7aa6db]/80 hover:bg-[#7aa6db]/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
                         >
                           <Images aria-hidden="true" className="size-3.5" />
                           {UI_TEXT.chooseFromGallery}
@@ -374,7 +374,7 @@ export function MarkerEditorModal({
                           <button
                             type="button"
                             onClick={handleRemoveImage}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#8d7050]/55 bg-[#2b1d13]/70 px-3 py-2 text-xs font-medium text-[#d8c3a3] transition-colors hover:border-[#c9a46a]/75 hover:bg-[#3a291b] hover:text-[#f7e7c9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#4d6b90]/55 bg-[#162435]/70 px-3 py-2 text-xs font-medium text-[#a7bbd4] transition-colors hover:border-[#7195c2]/75 hover:bg-[#1c2f45] hover:text-[#ccdef4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
                           >
                             <ImageOff aria-hidden="true" className="size-3.5" />
                             {UI_TEXT.removeImage}
@@ -447,40 +447,40 @@ export function MarkerEditorModal({
               <div className="sm:col-span-2">
                 <label htmlFor="marker-dm-notes" className={LABEL_CLASS}>
                   <span className="inline-flex items-center gap-1.5">
-                    <ScrollText aria-hidden="true" className="size-3.5 text-[#e3bd72]" />
+                    <ScrollText aria-hidden="true" className="size-3.5 text-[#7aa6db]" />
                     {UI_TEXT.fieldDmNotes}
                   </span>
                 </label>
-                <div className="rounded-xl border border-[#c29a57]/45 bg-[#2a1d12]/85 p-2 shadow-inner">
+                <div className="rounded-xl border border-[#5f88ba]/45 bg-[#152334]/85 p-2 shadow-inner">
                   <textarea
                     id="marker-dm-notes"
                     rows={3}
                     value={values.dmNotes}
                     onChange={(event) => updateField('dmNotes', event.target.value)}
-                    className="w-full resize-y rounded-lg bg-transparent px-1.5 py-1 text-sm leading-relaxed text-[#f3e2c4] outline-none placeholder:text-[#bfa888]/45"
+                    className="w-full resize-y rounded-lg bg-transparent px-1.5 py-1 text-sm leading-relaxed text-[#c8daef] outline-none placeholder:text-[#88a1bf]/45"
                   />
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#9d876b]">{UI_TEXT.fieldDmNotesHint}</p>
+                <p className="mt-1.5 text-[11px] text-[#5f80a9]">{UI_TEXT.fieldDmNotesHint}</p>
               </div>
 
               <div className="sm:col-span-2">
                 <label
                   htmlFor="marker-hidden"
-                  className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#8f6f47]/40 bg-[#17110c]/55 p-3"
+                  className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#4b688b]/40 bg-[#0e1722]/55 p-3"
                 >
                   <input
                     id="marker-hidden"
                     type="checkbox"
                     checked={values.hidden}
                     onChange={(event) => updateField('hidden', event.target.checked)}
-                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[#e3bd72]"
+                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[#7aa6db]"
                   />
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-sm font-semibold text-[#f4ead7]">
-                      <EyeOff aria-hidden="true" className="size-4 text-[#d9b36e]" />
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-[#d9e4f2]">
+                      <EyeOff aria-hidden="true" className="size-4 text-[#769fd1]" />
                       {UI_TEXT.fieldHidden}
                     </span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-[#ad977a]">
+                    <span className="mt-0.5 block text-xs leading-relaxed text-[#7390b4]">
                       {UI_TEXT.fieldHiddenHint}
                     </span>
                   </span>
@@ -490,18 +490,18 @@ export function MarkerEditorModal({
           </div>
 
           {/* Закреплённый футер */}
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-[#b38b52]/30 bg-[#261a11]/80 px-4 py-3.5 sm:px-6">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-[#597eac]/30 bg-[#142030]/80 px-4 py-3.5 sm:px-6">
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#8d7050]/70 bg-[#2b1d13]/80 px-4 py-2.5 text-sm font-medium text-[#f2e1c2] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#4d6b90]/70 bg-[#162435]/80 px-4 py-2.5 text-sm font-medium text-[#c6d8ee] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
             >
               {UI_TEXT.editorCancel}
             </button>
             <button
               type="submit"
               form={formId}
-              className="sidebar-cta inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#f2d391]/55 px-5 py-2.5 font-display text-[18px] font-bold text-[#26180b] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2] active:scale-[0.99]"
+              className="sidebar-cta inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#98bdeb]/55 px-5 py-2.5 font-display text-[18px] font-bold text-[#101d2d] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1] active:scale-[0.99]"
             >
               {submitLabel}
             </button>

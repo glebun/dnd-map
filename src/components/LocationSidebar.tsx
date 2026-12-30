@@ -71,7 +71,7 @@ export function LocationSidebar({
 
   return (
     <aside
-      className={`location-sidebar absolute inset-y-0 right-0 z-[1080] flex w-full max-w-[400px] flex-col overflow-hidden border-l border-[#b38b52]/45 shadow-[-18px_0_45px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+      className={`location-sidebar absolute inset-y-0 right-0 z-[1080] flex w-full max-w-[400px] flex-col overflow-hidden border-l border-[#597eac]/45 shadow-[-18px_0_45px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
         isOpen ? 'translate-x-0' : 'pointer-events-none translate-x-full'
       }`}
       aria-hidden={!isOpen}
@@ -81,14 +81,14 @@ export function LocationSidebar({
       {display && meta && CategoryIcon && (
         <>
           {/* Закреплённая шапка: бейджи категории и кнопка закрытия */}
-          <div className="relative z-10 flex shrink-0 items-start justify-between gap-3 border-b border-[#8a6d4a]/35 px-5 pt-5 pb-4">
+          <div className="relative z-10 flex shrink-0 items-start justify-between gap-3 border-b border-[#4a678a]/35 px-5 pt-5 pb-4">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <span className={`sidebar-category-badge ${meta.toneClass}`}>
                 <CategoryIcon aria-hidden="true" className="size-3.5" />
                 {meta.label}
               </span>
               {dmMode && display.marker.hidden && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#c29a57]/45 bg-[#2a1d12]/80 px-2.5 py-1 text-[10px] font-semibold tracking-[0.1em] text-[#e3bd72] uppercase">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#5f88ba]/45 bg-[#152334]/80 px-2.5 py-1 text-[10px] font-semibold tracking-[0.1em] text-[#7aa6db] uppercase">
                   <EyeOff aria-hidden="true" className="size-3" />
                   {UI_TEXT.dmHiddenBadge}
                 </span>
@@ -97,8 +97,8 @@ export function LocationSidebar({
                 <span
                   className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] uppercase ${
                     isActivePortal
-                      ? 'border-[#e3bd72]/50 bg-[#e3bd72]/12 text-[#edcf93]'
-                      : 'border-[#8d7a62]/45 bg-[#1b1410]/70 text-[#b8a58b]'
+                      ? 'border-[#7aa6db]/50 bg-[#7aa6db]/12 text-[#9abce6]'
+                      : 'border-[#54749b]/45 bg-[#101b28]/70 text-[#859fbe]'
                   }`}
                 >
                   {isActivePortal ? (
@@ -116,32 +116,32 @@ export function LocationSidebar({
               onClick={onClose}
               aria-label={UI_TEXT.sidebarClose}
               title={UI_TEXT.sidebarClose}
-              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#8d7050]/45 bg-[#1b1410]/70 text-[#d9c3a1] transition-colors hover:border-[#e3bd72]/70 hover:bg-[#3a291b] hover:text-[#fff0d2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#4d6b90]/45 bg-[#101b28]/70 text-[#a5bbd5] transition-colors hover:border-[#7aa6db]/70 hover:bg-[#1c2f45] hover:text-[#d7e7fa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
             >
               <X aria-hidden="true" className="size-[18px]" />
             </button>
           </div>
 
           <div className="sidebar-scroll relative z-10 min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-8">
-            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-semibold tracking-[0.16em] text-[#b79a72] uppercase">
-              <MapPinned aria-hidden="true" className="size-3.5 text-[#d9b36e]" />
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-semibold tracking-[0.16em] text-[#7591b4] uppercase">
+              <MapPinned aria-hidden="true" className="size-3.5 text-[#769fd1]" />
               <span>{UI_TEXT.sidebarMapLabel}:</span>
-              <span className="text-[#e4c791]">{display.map.name}</span>
-              <span aria-hidden="true" className="text-[#7f684d]">
+              <span className="text-[#97b7de]">{display.map.name}</span>
+              <span aria-hidden="true" className="text-[#476385]">
                 ·
               </span>
-              <span className="text-[#a88f70]">{LEVEL_LABELS[display.map.level]}</span>
+              <span className="text-[#6a89af]">{LEVEL_LABELS[display.map.level]}</span>
             </p>
 
-            <h2 className="mt-2 font-display text-[34px] leading-[1.04] font-bold tracking-[0.01em] text-[#fbf1dd] sm:text-[38px]">
+            <h2 className="mt-2 font-display text-[34px] leading-[1.04] font-bold tracking-[0.01em] text-[#dfebf9] sm:text-[38px]">
               {display.marker.name}
             </h2>
-            <p className="mt-2.5 font-display text-[19px] leading-snug text-[#d8c2a0] italic">
+            <p className="mt-2.5 font-display text-[19px] leading-snug text-[#a4bad4] italic">
               {display.marker.shortDesc}
             </p>
 
             {/* Место под иллюстрацию локации */}
-            <div className="sidebar-illustration mt-5 aspect-video w-full overflow-hidden rounded-md border border-[#b38b52]/30">
+            <div className="sidebar-illustration mt-5 aspect-video w-full overflow-hidden rounded-md border border-[#597eac]/30">
               {imageUrl && !imageBroken ? (
                 <img
                   key={imageUrl}
@@ -152,14 +152,14 @@ export function LocationSidebar({
                   onError={() => setFailedImageUrl(imageUrl)}
                 />
               ) : (
-                <div className="relative flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center text-[#9d876b]">
+                <div className="relative flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center text-[#5f80a9]">
                   <CategoryIcon
                     aria-hidden="true"
                     strokeWidth={1.15}
                     className={`size-14 opacity-60 sm:size-16 ${meta.toneClass}`}
                     style={{ color: 'var(--cat-accent)' }}
                   />
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.14em] text-[#927c61] uppercase">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.14em] text-[#55769e] uppercase">
                     <ImageIcon aria-hidden="true" className="size-3.5" />
                     {UI_TEXT.sidebarIllustrationPlaceholder}
                   </span>
@@ -168,22 +168,22 @@ export function LocationSidebar({
             </div>
 
             <div className="mt-6">
-              <h3 className="sidebar-rule font-display text-[21px] font-semibold tracking-[0.03em] text-[#f1dfbf]">
+              <h3 className="sidebar-rule font-display text-[21px] font-semibold tracking-[0.03em] text-[#c3d6ed]">
                 {UI_TEXT.sidebarAboutTitle}
               </h3>
-              <p className="mt-3 text-[15px] leading-[1.7] whitespace-pre-line text-[#d6c4a8]">
+              <p className="mt-3 text-[15px] leading-[1.7] whitespace-pre-line text-[#abbdd3]">
                 {display.marker.fullDesc}
               </p>
             </div>
 
             {dmMode && (
               <>
-                <section className="dm-notes-panel mt-6 rounded-xl border border-[#c29a57]/50 p-4">
-                  <h3 className="flex items-center gap-2 font-display text-[21px] leading-tight font-semibold tracking-[0.02em] text-[#f3d694]">
-                    <ScrollText aria-hidden="true" className="size-[18px] text-[#e3bd72]" />
+                <section className="dm-notes-panel mt-6 rounded-xl border border-[#5f88ba]/50 p-4">
+                  <h3 className="flex items-center gap-2 font-display text-[21px] leading-tight font-semibold tracking-[0.02em] text-[#9bbfec]">
+                    <ScrollText aria-hidden="true" className="size-[18px] text-[#7aa6db]" />
                     {UI_TEXT.dmNotesTitle}
                   </h3>
-                  <p className="mt-2 text-sm leading-[1.65] whitespace-pre-line text-[#efdcb9]">
+                  <p className="mt-2 text-sm leading-[1.65] whitespace-pre-line text-[#bdd2eb]">
                     {display.marker.dmNotes.trim() || UI_TEXT.dmNotesEmpty}
                   </p>
                 </section>
@@ -192,7 +192,7 @@ export function LocationSidebar({
                   <button
                     type="button"
                     onClick={onEdit}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#e3bd72]/55 bg-[#e3bd72]/12 px-3 py-2.5 text-sm font-semibold text-[#f3d694] transition-colors hover:border-[#e3bd72]/80 hover:bg-[#e3bd72]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#7aa6db]/55 bg-[#7aa6db]/12 px-3 py-2.5 text-sm font-semibold text-[#9bbfec] transition-colors hover:border-[#7aa6db]/80 hover:bg-[#7aa6db]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
                   >
                     <Pencil aria-hidden="true" className="size-4" />
                     {UI_TEXT.dmEdit}
@@ -210,13 +210,13 @@ export function LocationSidebar({
             )}
 
             {isActivePortal && targetMapName !== null && (
-              <div className="mt-7 border-t border-[#8a6d4a]/30 pt-5">
+              <div className="mt-7 border-t border-[#4a678a]/30 pt-5">
                 <button
                   type="button"
                   onClick={() => {
                     if (targetMapId) onOpenTargetMap(targetMapId)
                   }}
-                  className="sidebar-cta group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#f2d391]/55 px-4 py-3.5 text-left font-display text-[19px] font-bold tracking-[0.01em] text-[#26180b] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2] active:scale-[0.99]"
+                  className="sidebar-cta group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#98bdeb]/55 px-4 py-3.5 text-left font-display text-[19px] font-bold tracking-[0.01em] text-[#101d2d] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1] active:scale-[0.99]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <ArrowRight
@@ -228,10 +228,10 @@ export function LocationSidebar({
                     </span>
                   </span>
                 </button>
-                <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-xs leading-snug text-[#ac9577] italic">
+                <p className="mt-2.5 flex items-start justify-center gap-1.5 text-center text-xs leading-snug text-[#718eb2] italic">
                   <MousePointerClick
                     aria-hidden="true"
-                    className="mt-0.5 size-3.5 shrink-0 text-[#c9a46a]"
+                    className="mt-0.5 size-3.5 shrink-0 text-[#7195c2]"
                   />
                   <span>{UI_TEXT.portalDoubleClickHint}</span>
                 </p>
@@ -239,15 +239,15 @@ export function LocationSidebar({
             )}
 
             {isPortal && !isActivePortal && (
-              <div className="mt-7 flex items-start gap-3 rounded-xl border border-dashed border-[#9b8465]/45 bg-[#15100b]/70 p-4">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#8d7a62]/45 bg-[#2a2118] text-[#c9b18d]">
+              <div className="mt-7 flex items-start gap-3 rounded-xl border border-dashed border-[#5a7ca6]/45 bg-[#0d1520]/70 p-4">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#54749b]/45 bg-[#172638] text-[#92a8c4]">
                   <Lock aria-hidden="true" className="size-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-display text-[20px] leading-tight font-semibold text-[#eedcbd]">
+                  <p className="font-display text-[20px] leading-tight font-semibold text-[#c1d3ea]">
                     {UI_TEXT.portalSealedTitle}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#ad977a]">
+                  <p className="mt-1 text-xs leading-relaxed text-[#7390b4]">
                     {UI_TEXT.portalSealedHint}
                   </p>
                 </div>

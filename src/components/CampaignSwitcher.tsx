@@ -102,25 +102,25 @@ export function CampaignSwitcher({
         aria-controls={open ? listboxId : undefined}
         aria-label={`${UI_TEXT.campaignSwitcherAria}: ${current?.name ?? UI_TEXT.campaignSwitcherEmpty}`}
         title={UI_TEXT.campaignSwitcherHint}
-        className={`inline-flex h-9 max-w-[230px] cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-[#f2e1c2] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] sm:max-w-[250px] sm:px-2.5 ${
+        className={`inline-flex h-9 max-w-[230px] cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-[#c6d8ee] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] sm:max-w-[250px] sm:px-2.5 ${
           open
-            ? 'border-[#e3bd72]/75 bg-[#33241a] text-[#fff0d2] shadow-[0_0_16px_rgba(227,189,114,0.2)]'
-            : 'border-[#8d7050]/60 bg-[#23170f]/80 hover:border-[#c9a46a]/75 hover:bg-[#2f2117]'
+            ? 'border-[#7aa6db]/75 bg-[#1a2b40] text-[#d7e7fa] shadow-[0_0_16px_rgba(122,166,219,0.2)]'
+            : 'border-[#4d6b90]/60 bg-[#121e2d]/80 hover:border-[#7195c2]/75 hover:bg-[#18283b]'
         }`}
       >
         <ScrollText
           aria-hidden="true"
-          className={`hidden size-4 shrink-0 sm:block ${open ? 'text-[#e3bd72]' : 'text-[#c9a46a]'}`}
+          className={`hidden size-4 shrink-0 sm:block ${open ? 'text-[#7aa6db]' : 'text-[#7195c2]'}`}
         />
-        <span className="hidden text-[9px] font-semibold tracking-[0.12em] text-[#b79a72] uppercase lg:inline">
+        <span className="hidden text-[9px] font-semibold tracking-[0.12em] text-[#7591b4] uppercase lg:inline">
           {UI_TEXT.campaignSwitcherLabel}
         </span>
-        <span className="min-w-0 truncate font-display text-[16px] leading-none font-semibold text-[#f7e7c8] sm:text-[17px]">
+        <span className="min-w-0 truncate font-display text-[16px] leading-none font-semibold text-[#ccdef3] sm:text-[17px]">
           {current?.name ?? UI_TEXT.campaignSwitcherEmpty}
         </span>
         <ChevronDown
           aria-hidden="true"
-          className={`size-4 shrink-0 text-[#b79a72] transition-transform duration-200 ${open ? 'rotate-180 text-[#e3bd72]' : ''}`}
+          className={`size-4 shrink-0 text-[#7591b4] transition-transform duration-200 ${open ? 'rotate-180 text-[#7aa6db]' : ''}`}
         />
       </button>
 
@@ -129,10 +129,10 @@ export function CampaignSwitcher({
           id={listboxId}
           role="listbox"
           aria-label={UI_TEXT.campaignSwitcherListAria}
-          className="absolute top-full right-0 z-[1250] mt-2 w-[min(340px,calc(100vw-24px))] rounded-xl border border-[#b38b52]/60 bg-[#1d150f]/98 p-1.5 shadow-[0_22px_55px_rgba(0,0,0,0.65)] backdrop-blur-md"
+          className="absolute top-full right-0 z-[1250] mt-2 w-[min(340px,calc(100vw-24px))] rounded-xl border border-[#597eac]/60 bg-[#101b28]/98 p-1.5 shadow-[0_22px_55px_rgba(0,0,0,0.65)] backdrop-blur-md"
         >
           {campaigns.length === 0 ? (
-            <p className="px-3 py-4 text-center text-sm text-[#bfa888]">
+            <p className="px-3 py-4 text-center text-sm text-[#88a1bf]">
               {UI_TEXT.campaignSwitcherEmpty}
             </p>
           ) : (
@@ -150,28 +150,28 @@ export function CampaignSwitcher({
                     aria-selected={isSelected}
                     onClick={() => handleSelect(campaign.id)}
                     onKeyDown={(event) => handleOptionKeyDown(event, index)}
-                    className={`group flex w-full cursor-pointer items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#e3bd72] ${
+                    className={`group flex w-full cursor-pointer items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#7aa6db] ${
                       isSelected
-                        ? 'border-[#e3bd72]/45 bg-[#e3bd72]/10'
-                        : 'border-transparent hover:border-[#8f6f47]/50 hover:bg-[#2b1d13]/80'
+                        ? 'border-[#7aa6db]/45 bg-[#7aa6db]/10'
+                        : 'border-transparent hover:border-[#4b688b]/50 hover:bg-[#162435]/80'
                     }`}
                   >
                     <span className="min-w-0 flex-1">
                       <span
                         className={`block truncate font-display text-[19px] leading-tight font-bold ${
                           isSelected
-                            ? 'text-[#f7d99b]'
-                            : 'text-[#ecd9b8] group-hover:text-[#fff0d2]'
+                            ? 'text-[#a2c5f0]'
+                            : 'text-[#bcd0e8] group-hover:text-[#d7e7fa]'
                         }`}
                       >
                         {campaign.name}
                       </span>
-                      <span className="mt-1 line-clamp-2 block text-[11px] leading-relaxed text-[#ad977a]">
+                      <span className="mt-1 line-clamp-2 block text-[11px] leading-relaxed text-[#7390b4]">
                         {campaign.description}
                       </span>
                     </span>
                     {isSelected && (
-                      <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border border-[#e3bd72]/40 bg-[#e3bd72]/12 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.08em] text-[#efd190] uppercase">
+                      <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border border-[#7aa6db]/40 bg-[#7aa6db]/12 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.08em] text-[#97bbe8] uppercase">
                         <Check aria-hidden="true" className="size-3" strokeWidth={2.6} />
                         <span className="hidden sm:inline">
                           {UI_TEXT.campaignSwitcherCurrentBadge}

@@ -155,15 +155,15 @@ export function ImagePicker({
   return (
     <section
       aria-label={UI_TEXT.galleryTitle}
-      className="rounded-xl border border-[#b38b52]/45 bg-[#17110c]/75 p-3 shadow-inner"
+      className="rounded-xl border border-[#597eac]/45 bg-[#0e1722]/75 p-3 shadow-inner"
     >
       {/* Шапка галереи */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#e3bd72]/40 bg-[#2a1d12] text-[#e3bd72]">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#7aa6db]/40 bg-[#152334] text-[#7aa6db]">
             <Images aria-hidden="true" className="size-3.5" />
           </span>
-          <h3 className="truncate font-display text-[22px] leading-tight font-bold text-[#f5e3c2]">
+          <h3 className="truncate font-display text-[22px] leading-tight font-bold text-[#c6d9f1]">
             {UI_TEXT.galleryTitle}
           </h3>
         </div>
@@ -173,7 +173,7 @@ export function ImagePicker({
             onClick={onClose}
             aria-label={UI_TEXT.galleryClose}
             title={UI_TEXT.galleryClose}
-            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#bfa888] transition-colors hover:bg-[#3a291b] hover:text-[#f7e7c9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#88a1bf] transition-colors hover:bg-[#1c2f45] hover:text-[#ccdef4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
           >
             <ChevronUp aria-hidden="true" className="size-4" />
           </button>
@@ -187,7 +187,7 @@ export function ImagePicker({
         </label>
         <Search
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#b79a72]"
+          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#7591b4]"
         />
         <input
           id={searchId}
@@ -198,7 +198,7 @@ export function ImagePicker({
           aria-label={UI_TEXT.gallerySearchAria}
           autoComplete="off"
           spellCheck={false}
-          className="h-9 w-full rounded-lg border border-[#8f6f47]/45 bg-[#120e0a]/85 pr-8 pl-8 text-xs text-[#f4ead7] outline-none transition-colors placeholder:text-[#bfa888]/55 focus:border-[#e3bd72]/75 focus:ring-1 focus:ring-[#e3bd72]/30"
+          className="h-9 w-full rounded-lg border border-[#4b688b]/45 bg-[#0c141d]/85 pr-8 pl-8 text-xs text-[#d9e4f2] outline-none transition-colors placeholder:text-[#88a1bf]/55 focus:border-[#7aa6db]/75 focus:ring-1 focus:ring-[#7aa6db]/30"
         />
         {query.length > 0 && (
           <button
@@ -206,7 +206,7 @@ export function ImagePicker({
             onClick={() => setQuery('')}
             aria-label={UI_TEXT.clearSearch}
             title={UI_TEXT.clearSearch}
-            className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#bfa888] transition-colors hover:bg-[#e3bd72]/12 hover:text-[#f7dfae] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#e3bd72]"
+            className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#88a1bf] transition-colors hover:bg-[#7aa6db]/12 hover:text-[#b3cff2] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#7aa6db]"
           >
             <X aria-hidden="true" className="size-3.5" />
           </button>
@@ -214,7 +214,7 @@ export function ImagePicker({
       </div>
 
       {status === 'ready' && (
-        <p className="mt-1.5 text-[11px] text-[#9d876b]">{foundText}</p>
+        <p className="mt-1.5 text-[11px] text-[#5f80a9]">{foundText}</p>
       )}
 
       {/* Содержимое: загрузка / ошибка / пустые состояния / сетка превью */}
@@ -223,9 +223,9 @@ export function ImagePicker({
           <div
             role="status"
             aria-live="polite"
-            className="flex h-[118px] flex-col items-center justify-center gap-2 text-xs text-[#b29c7f]"
+            className="flex h-[118px] flex-col items-center justify-center gap-2 text-xs text-[#7a95b7]"
           >
-            <LoaderCircle aria-hidden="true" className="size-5 animate-spin text-[#dfb877]" />
+            <LoaderCircle aria-hidden="true" className="size-5 animate-spin text-[#7fa7d7]" />
             <span>{UI_TEXT.galleryLoading}</span>
           </div>
         )}
@@ -233,17 +233,17 @@ export function ImagePicker({
         {status === 'error' && (
           <div
             role="alert"
-            className="flex min-h-[118px] flex-col items-center justify-center gap-2 rounded-lg border border-[#8e4a3d]/45 bg-[#22160f]/70 p-3 text-center"
+            className="flex min-h-[118px] flex-col items-center justify-center gap-2 rounded-lg border border-[#8e4a3d]/45 bg-[#121e2c]/70 p-3 text-center"
           >
             <AlertTriangle aria-hidden="true" className="size-5 text-[#f0a584]" />
-            <p className="text-sm font-semibold text-[#f5dfc0]">{UI_TEXT.galleryErrorTitle}</p>
-            <p className="max-w-[360px] text-[11px] leading-relaxed break-words text-[#b29c7f]">
+            <p className="text-sm font-semibold text-[#c4d8f1]">{UI_TEXT.galleryErrorTitle}</p>
+            <p className="max-w-[360px] text-[11px] leading-relaxed break-words text-[#7a95b7]">
               {errorText ?? UI_TEXT.galleryErrorHint}
             </p>
             <button
               type="button"
               onClick={handleRetry}
-              className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#8d7050]/65 bg-[#2b1d13]/80 px-3 py-1.5 text-xs font-medium text-[#f2e1c2] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+              className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#4d6b90]/65 bg-[#162435]/80 px-3 py-1.5 text-xs font-medium text-[#c6d8ee] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
             >
               <RotateCcw aria-hidden="true" className="size-3.5" />
               {UI_TEXT.galleryRetry}
@@ -252,12 +252,12 @@ export function ImagePicker({
         )}
 
         {status === 'ready' && assets.length === 0 && (
-          <div className="flex min-h-[118px] flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#8f6f47]/40 bg-[#120e0a]/45 p-4 text-center">
-            <ImageOff aria-hidden="true" className="size-6 text-[#c9a46a]" />
-            <p className="font-display text-[20px] leading-tight font-semibold text-[#f1dfbf]">
+          <div className="flex min-h-[118px] flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#4b688b]/40 bg-[#0c141d]/45 p-4 text-center">
+            <ImageOff aria-hidden="true" className="size-6 text-[#7195c2]" />
+            <p className="font-display text-[20px] leading-tight font-semibold text-[#c3d6ed]">
               {UI_TEXT.galleryEmpty}
             </p>
-            <p className="max-w-[380px] text-[11px] leading-relaxed text-[#ad977a]">
+            <p className="max-w-[380px] text-[11px] leading-relaxed text-[#7390b4]">
               {UI_TEXT.galleryEmptyHint}
             </p>
           </div>
@@ -265,11 +265,11 @@ export function ImagePicker({
 
         {status === 'ready' && assets.length > 0 && filteredAssets.length === 0 && (
           <div className="flex min-h-[118px] flex-col items-center justify-center gap-1.5 p-4 text-center">
-            <SearchX aria-hidden="true" className="size-6 text-[#c9a46a]" />
-            <p className="font-display text-[20px] leading-tight font-semibold text-[#f1dfbf]">
+            <SearchX aria-hidden="true" className="size-6 text-[#7195c2]" />
+            <p className="font-display text-[20px] leading-tight font-semibold text-[#c3d6ed]">
               {UI_TEXT.galleryNotFound}
             </p>
-            <p className="text-xs text-[#ad977a]">{UI_TEXT.galleryNotFoundHint}</p>
+            <p className="text-xs text-[#7390b4]">{UI_TEXT.galleryNotFoundHint}</p>
           </div>
         )}
 
@@ -287,13 +287,13 @@ export function ImagePicker({
                     aria-pressed={isSelected}
                     aria-label={fileName}
                     title={path}
-                    className={`group flex w-full cursor-pointer flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] ${
+                    className={`group flex w-full cursor-pointer flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] ${
                       isSelected
-                        ? 'border-[#e3bd72] bg-[#2a1d12] ring-2 ring-[#e3bd72]/65'
-                        : 'border-[#8f6f47]/45 bg-[#1d150f]/70 hover:border-[#c9a46a]/80 hover:bg-[#2a1d12]/70'
+                        ? 'border-[#7aa6db] bg-[#152334] ring-2 ring-[#7aa6db]/65'
+                        : 'border-[#4b688b]/45 bg-[#101b28]/70 hover:border-[#7195c2]/80 hover:bg-[#152334]/70'
                     }`}
                   >
-                    <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-md border border-[#4e3a28]/70 bg-[#120e0a]">
+                    <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-md border border-[#263f5d]/70 bg-[#0c141d]">
                       {url ? (
                         <img
                           src={url}
@@ -303,14 +303,14 @@ export function ImagePicker({
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <span className="flex h-full w-full items-center justify-center text-[#8e7659]">
+                        <span className="flex h-full w-full items-center justify-center text-[#517096]">
                           <ImageOff aria-hidden="true" className="size-5" />
                         </span>
                       )}
                       {isSelected && (
                         <span
                           title={UI_TEXT.gallerySelected}
-                          className="absolute top-1.5 right-1.5 inline-flex size-5 items-center justify-center rounded-full border border-[#f7dba2] bg-[#e3bd72] text-[#23160a] shadow-md"
+                          className="absolute top-1.5 right-1.5 inline-flex size-5 items-center justify-center rounded-full border border-[#a8c9f1] bg-[#7aa6db] text-[#0f1c2b] shadow-md"
                         >
                           <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
                         </span>
@@ -318,7 +318,7 @@ export function ImagePicker({
                     </span>
                     <span
                       className={`block truncate px-0.5 text-[11px] font-medium ${
-                        isSelected ? 'text-[#f3d694]' : 'text-[#d6c2a2] group-hover:text-[#f7e7c9]'
+                        isSelected ? 'text-[#9bbfec]' : 'text-[#a6bad2] group-hover:text-[#ccdef4]'
                       }`}
                     >
                       {fileName}
@@ -336,10 +336,10 @@ export function ImagePicker({
         type="button"
         onClick={() => selectAsset('')}
         aria-pressed={selectedImage.length === 0}
-        className={`mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] ${
+        className={`mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] ${
           selectedImage.length === 0
-            ? 'border-[#e3bd72]/65 bg-[#e3bd72]/12 text-[#f3d694]'
-            : 'border-[#8f6f47]/45 bg-[#1d150f] text-[#d0b994] hover:border-[#c9a46a]/80 hover:bg-[#2b1d13] hover:text-[#f3d694]'
+            ? 'border-[#7aa6db]/65 bg-[#7aa6db]/12 text-[#9bbfec]'
+            : 'border-[#4b688b]/45 bg-[#101b28] text-[#99afcb] hover:border-[#7195c2]/80 hover:bg-[#162435] hover:text-[#9bbfec]'
         }`}
       >
         <ImageOff aria-hidden="true" className="size-3.5" />
@@ -347,7 +347,7 @@ export function ImagePicker({
       </button>
 
       {/* Ручной ввод внешней ссылки */}
-      <div className="mt-3 border-t border-[#8f6f47]/30 pt-2.5">
+      <div className="mt-3 border-t border-[#4b688b]/30 pt-2.5">
         <button
           type="button"
           onClick={() => {
@@ -356,26 +356,26 @@ export function ImagePicker({
           }}
           aria-expanded={manualOpen}
           aria-controls={manualInputId}
-          className="inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-1 py-1 text-left text-xs font-medium text-[#c9b393] transition-colors hover:text-[#f7e7c9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+          className="inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-1 py-1 text-left text-xs font-medium text-[#96acc6] transition-colors hover:text-[#ccdef4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
         >
           <span className="inline-flex items-center gap-2">
-            <LinkIcon aria-hidden="true" className="size-3.5 text-[#d9b36e]" />
+            <LinkIcon aria-hidden="true" className="size-3.5 text-[#769fd1]" />
             {UI_TEXT.galleryManualToggle}
             {isExternalSelected && (
-              <span className="rounded-full border border-[#e3bd72]/45 bg-[#e3bd72]/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.08em] text-[#efd190] uppercase">
+              <span className="rounded-full border border-[#7aa6db]/45 bg-[#7aa6db]/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.08em] text-[#97bbe8] uppercase">
                 {UI_TEXT.externalBadge}
               </span>
             )}
           </span>
           <ChevronDown
             aria-hidden="true"
-            className={`size-4 shrink-0 text-[#a58c6a] transition-transform duration-200 ${manualOpen ? 'rotate-180' : ''}`}
+            className={`size-4 shrink-0 text-[#6484ab] transition-transform duration-200 ${manualOpen ? 'rotate-180' : ''}`}
           />
         </button>
 
         {manualOpen && (
           <div id={manualInputId} className="mt-2 space-y-2">
-            <label htmlFor={`${manualInputId}-input`} className="block text-[11px] text-[#b79a72]">
+            <label htmlFor={`${manualInputId}-input`} className="block text-[11px] text-[#7591b4]">
               {UI_TEXT.galleryManualLabel}
             </label>
             <div className="flex flex-wrap items-stretch gap-2">
@@ -393,14 +393,14 @@ export function ImagePicker({
                 autoComplete="off"
                 spellCheck={false}
                 aria-invalid={Boolean(manualError)}
-                className={`h-9 min-w-[180px] flex-1 rounded-lg border bg-[#120e0a]/85 px-3 text-xs text-[#f4ead7] outline-none transition-colors placeholder:text-[#bfa888]/45 focus:border-[#e3bd72]/75 focus:ring-1 focus:ring-[#e3bd72]/30 ${
-                  manualError ? 'border-[#c56f58]/80' : 'border-[#8f6f47]/45'
+                className={`h-9 min-w-[180px] flex-1 rounded-lg border bg-[#0c141d]/85 px-3 text-xs text-[#d9e4f2] outline-none transition-colors placeholder:text-[#88a1bf]/45 focus:border-[#7aa6db]/75 focus:ring-1 focus:ring-[#7aa6db]/30 ${
+                  manualError ? 'border-[#c56f58]/80' : 'border-[#4b688b]/45'
                 }`}
               />
               <button
                 type="button"
                 onClick={handleApplyManual}
-                className="sidebar-cta inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#f2d391]/55 px-3.5 py-2 text-xs font-bold text-[#26180b] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2] active:scale-[0.99]"
+                className="sidebar-cta inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#98bdeb]/55 px-3.5 py-2 text-xs font-bold text-[#101d2d] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1] active:scale-[0.99]"
               >
                 <Check aria-hidden="true" className="size-3.5" />
                 {UI_TEXT.galleryManualApply}

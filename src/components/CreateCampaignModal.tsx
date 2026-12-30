@@ -20,13 +20,13 @@ interface FormErrors {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border bg-[#120e0a]/90 px-3 py-2.5 text-sm text-[#f4ead7] outline-none transition-colors placeholder:text-[#bfa888]/45 focus:border-[#e3bd72]/80 focus:ring-1 focus:ring-[#e3bd72]/30 disabled:opacity-60'
+  'w-full rounded-lg border bg-[#0c141d]/90 px-3 py-2.5 text-sm text-[#d9e4f2] outline-none transition-colors placeholder:text-[#88a1bf]/45 focus:border-[#7aa6db]/80 focus:ring-1 focus:ring-[#7aa6db]/30 disabled:opacity-60'
 
 const LABEL_CLASS =
-  'mb-1.5 block text-[11px] font-semibold tracking-[0.13em] text-[#c3a57c] uppercase'
+  'mb-1.5 block text-[11px] font-semibold tracking-[0.13em] text-[#819cbe] uppercase'
 
 function fieldClass(hasError: boolean, extra = ''): string {
-  return `${INPUT_CLASS} ${extra} ${hasError ? 'border-[#c56f58]/80' : 'border-[#8f6f47]/50'}`
+  return `${INPUT_CLASS} ${extra} ${hasError ? 'border-[#c56f58]/80' : 'border-[#4b688b]/50'}`
 }
 
 export function CreateCampaignModal({
@@ -133,20 +133,20 @@ export function CreateCampaignModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[92dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-[#b38b52]/55 bg-[#1d150f] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
+        className="flex max-h-[92dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-[#597eac]/55 bg-[#101b28] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
       >
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#b38b52]/30 bg-[#261a11]/80 px-4 py-3.5 sm:px-5">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#597eac]/30 bg-[#142030]/80 px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#e3bd72]/40 bg-[#2f2014] text-[#e3bd72]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#7aa6db]/40 bg-[#172639] text-[#7aa6db]">
               <ScrollText aria-hidden="true" className="size-[18px]" />
             </span>
             <div className="min-w-0">
-              <p className="text-[9px] font-semibold tracking-[0.16em] text-[#c9a46a] uppercase">
+              <p className="text-[9px] font-semibold tracking-[0.16em] text-[#7195c2] uppercase">
                 {UI_TEXT.studioLocalBadge}
               </p>
               <h2
                 id={titleId}
-                className="truncate font-display text-[25px] leading-tight font-bold text-[#f8ead2] sm:text-[28px]"
+                className="truncate font-display text-[25px] leading-tight font-bold text-[#d5e3f5] sm:text-[28px]"
               >
                 {UI_TEXT.studioCreateTitle}
               </h2>
@@ -158,7 +158,7 @@ export function CreateCampaignModal({
             disabled={submitting}
             aria-label={UI_TEXT.studioClose}
             title={UI_TEXT.studioClose}
-            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#8d7050]/45 bg-[#1b1410]/70 text-[#d9c3a1] transition-colors hover:border-[#e3bd72]/70 hover:bg-[#3a291b] hover:text-[#fff0d2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#4d6b90]/45 bg-[#101b28]/70 text-[#a5bbd5] transition-colors hover:border-[#7aa6db]/70 hover:bg-[#1c2f45] hover:text-[#d7e7fa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X aria-hidden="true" className="size-[18px]" />
           </button>
@@ -166,7 +166,7 @@ export function CreateCampaignModal({
 
         <form id={formId} onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <div className="sidebar-scroll min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
-            <p className="rounded-lg border border-[#e3bd72]/25 bg-[#2b1d13]/60 px-3 py-2 text-xs leading-relaxed text-[#d9bd8d]">
+            <p className="rounded-lg border border-[#7aa6db]/25 bg-[#162435]/60 px-3 py-2 text-xs leading-relaxed text-[#93b0d3]">
               {UI_TEXT.studioCreateSubtitle}
             </p>
 
@@ -203,7 +203,7 @@ export function CreateCampaignModal({
                     type="button"
                     onClick={handleGenerateId}
                     disabled={submitting || name.trim().length === 0}
-                    className="mb-1.5 inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[#d9b982] transition-colors hover:bg-[#3a291b] hover:text-[#fbe7bf] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#e3bd72] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="mb-1.5 inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[#89aad2] transition-colors hover:bg-[#1c2f45] hover:text-[#c4daf6] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#7aa6db] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Sparkles aria-hidden="true" className="size-3" />
                     {UI_TEXT.studioGenerateId}
@@ -222,7 +222,7 @@ export function CreateCampaignModal({
                   autoComplete="off"
                   spellCheck={false}
                 />
-                <p id={`${campaignIdInputId}-hint`} className="mt-1.5 text-[11px] leading-relaxed text-[#9d876b]">
+                <p id={`${campaignIdInputId}-hint`} className="mt-1.5 text-[11px] leading-relaxed text-[#5f80a9]">
                   {UI_TEXT.studioIdHint}
                 </p>
                 {errors.id && (
@@ -268,12 +268,12 @@ export function CreateCampaignModal({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-[#b38b52]/30 bg-[#261a11]/80 px-4 py-3.5 sm:px-6">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-[#597eac]/30 bg-[#142030]/80 px-4 py-3.5 sm:px-6">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#8d7050]/70 bg-[#2b1d13]/80 px-4 py-2.5 text-sm font-medium text-[#f2e1c2] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#4d6b90]/70 bg-[#162435]/80 px-4 py-2.5 text-sm font-medium text-[#c6d8ee] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {UI_TEXT.studioCancel}
             </button>
@@ -281,7 +281,7 @@ export function CreateCampaignModal({
               type="submit"
               form={formId}
               disabled={submitting}
-              className="sidebar-cta inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#f2d391]/55 px-5 py-2.5 font-display text-[18px] font-bold text-[#26180b] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2] active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+              className="sidebar-cta inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#98bdeb]/55 px-5 py-2.5 font-display text-[18px] font-bold text-[#101d2d] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1] active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
             >
               {submitting ? (
                 <>

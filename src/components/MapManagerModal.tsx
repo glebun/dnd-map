@@ -54,10 +54,10 @@ interface MapFormErrors {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border bg-[#120e0a]/90 px-3 py-2 text-sm text-[#f4ead7] outline-none transition-colors placeholder:text-[#bfa888]/45 focus:border-[#e3bd72]/80 focus:ring-1 focus:ring-[#e3bd72]/30 disabled:cursor-not-allowed disabled:opacity-55'
+  'w-full rounded-lg border bg-[#0c141d]/90 px-3 py-2 text-sm text-[#d9e4f2] outline-none transition-colors placeholder:text-[#88a1bf]/45 focus:border-[#7aa6db]/80 focus:ring-1 focus:ring-[#7aa6db]/30 disabled:cursor-not-allowed disabled:opacity-55'
 
 const LABEL_CLASS =
-  'mb-1.5 block text-[11px] font-semibold tracking-[0.13em] text-[#c3a57c] uppercase'
+  'mb-1.5 block text-[11px] font-semibold tracking-[0.13em] text-[#819cbe] uppercase'
 
 const LEVEL_ICONS: Record<MapLevel, LucideIcon> = {
   world: Globe2,
@@ -67,14 +67,14 @@ const LEVEL_ICONS: Record<MapLevel, LucideIcon> = {
 }
 
 const LEVEL_TONE: Record<MapLevel, string> = {
-  world: 'text-[#e3bd72]',
+  world: 'text-[#7aa6db]',
   region: 'text-[#93c9a5]',
-  city: 'text-[#e09a6a]',
+  city: 'text-[#73a0d7]',
   dungeon: 'text-[#b596e8]',
 }
 
 function fieldClass(hasError: boolean, extra = ''): string {
-  return `${INPUT_CLASS} ${extra} ${hasError ? 'border-[#c56f58]/80' : 'border-[#8f6f47]/50'}`
+  return `${INPUT_CLASS} ${extra} ${hasError ? 'border-[#c56f58]/80' : 'border-[#4b688b]/50'}`
 }
 
 function fileNameOf(path: string): string {
@@ -92,10 +92,10 @@ function MapThumbnail({ url, alt, className }: { url: string; alt: string; class
   const broken = failedUrl === url
   return (
     <div
-      className={`sidebar-illustration relative overflow-hidden rounded-lg border border-[#8f6f47]/45 ${className ?? 'aspect-video w-full'}`}
+      className={`sidebar-illustration relative overflow-hidden rounded-lg border border-[#4b688b]/45 ${className ?? 'aspect-video w-full'}`}
     >
       {broken ? (
-        <div className="relative flex h-full w-full items-center justify-center text-[#8d775d]">
+        <div className="relative flex h-full w-full items-center justify-center text-[#527198]">
           <ImageOff aria-hidden="true" className="size-5" />
         </div>
       ) : (
@@ -338,10 +338,10 @@ function MapForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#8f6f47]/30 pb-2.5">
-        <h3 className="font-display text-[24px] leading-tight font-bold text-[#f8ead2]">{title}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#4b688b]/30 pb-2.5">
+        <h3 className="font-display text-[24px] leading-tight font-bold text-[#d5e3f5]">{title}</h3>
         {existingMap && (
-          <span className="rounded-full border border-[#8f6f47]/45 bg-[#17110c]/60 px-2.5 py-1 font-mono text-[11px] text-[#d9bd8d]">
+          <span className="rounded-full border border-[#4b688b]/45 bg-[#0e1722]/60 px-2.5 py-1 font-mono text-[11px] text-[#93b0d3]">
             {existingMap.id}
           </span>
         )}
@@ -448,19 +448,19 @@ function MapForm({
         <div className="sm:col-span-2">
           <label className={LABEL_CLASS}>{UI_TEXT.studioFieldMapImage}</label>
           {availableFiles.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[#8f6f47]/45 bg-[#120e0a]/45 p-5 text-center">
-              <ImageOff aria-hidden="true" className="size-6 text-[#c9a46a]" />
-              <p className="font-display text-[20px] leading-tight font-semibold text-[#f1dfbf]">
+            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[#4b688b]/45 bg-[#0c141d]/45 p-5 text-center">
+              <ImageOff aria-hidden="true" className="size-6 text-[#7195c2]" />
+              <p className="font-display text-[20px] leading-tight font-semibold text-[#c3d6ed]">
                 {UI_TEXT.studioNoMapFiles}
               </p>
-              <p className="max-w-[420px] text-[11px] leading-relaxed text-[#ad977a]">
+              <p className="max-w-[420px] text-[11px] leading-relaxed text-[#7390b4]">
                 public/campaigns/{campaign.id}/maps/ — {UI_TEXT.studioNoMapFilesHint}
               </p>
               <button
                 type="button"
                 onClick={handleRefresh}
                 disabled={scanStatus === 'scanning'}
-                className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#8d7050]/65 bg-[#2b1d13]/80 px-3 py-1.5 text-xs font-medium text-[#f2e1c2] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-wait disabled:opacity-60"
+                className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#4d6b90]/65 bg-[#162435]/80 px-3 py-1.5 text-xs font-medium text-[#c6d8ee] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-wait disabled:opacity-60"
               >
                 <RefreshCw
                   aria-hidden="true"
@@ -470,7 +470,7 @@ function MapForm({
               </button>
             </div>
           ) : (
-            <div className="dnd-scroll grid max-h-[230px] grid-cols-2 gap-2 overflow-y-auto rounded-xl border border-[#8f6f47]/40 bg-[#120e0a]/45 p-2 sm:grid-cols-3">
+            <div className="dnd-scroll grid max-h-[230px] grid-cols-2 gap-2 overflow-y-auto rounded-xl border border-[#4b688b]/40 bg-[#0c141d]/45 p-2 sm:grid-cols-3">
               {availableFiles.map((file) => {
                 const isSelected = selectedImage === file
                 const url = previewUrl(campaign.id, file, scanVersion)
@@ -482,13 +482,13 @@ function MapForm({
                     aria-pressed={isSelected}
                     aria-label={fileNameOf(file)}
                     title={file}
-                    className={`group flex cursor-pointer flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] ${
+                    className={`group flex cursor-pointer flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] ${
                       isSelected
-                        ? 'border-[#e3bd72] bg-[#2a1d12] ring-2 ring-[#e3bd72]/60'
-                        : 'border-[#8f6f47]/40 bg-[#1d150f]/70 hover:border-[#c9a46a]/80 hover:bg-[#2a1d12]/70'
+                        ? 'border-[#7aa6db] bg-[#152334] ring-2 ring-[#7aa6db]/60'
+                        : 'border-[#4b688b]/40 bg-[#101b28]/70 hover:border-[#7195c2]/80 hover:bg-[#152334]/70'
                     }`}
                   >
-                    <span className="relative block aspect-video w-full overflow-hidden rounded-md border border-[#4e3a28]/70 bg-[#120e0a]">
+                    <span className="relative block aspect-video w-full overflow-hidden rounded-md border border-[#263f5d]/70 bg-[#0c141d]">
                       <img
                         src={url}
                         alt={fileNameOf(file)}
@@ -497,14 +497,14 @@ function MapForm({
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                       {isSelected && (
-                        <span className="absolute top-1.5 right-1.5 inline-flex size-5 items-center justify-center rounded-full border border-[#f7dba2] bg-[#e3bd72] text-[#23160a] shadow-md">
+                        <span className="absolute top-1.5 right-1.5 inline-flex size-5 items-center justify-center rounded-full border border-[#a8c9f1] bg-[#7aa6db] text-[#0f1c2b] shadow-md">
                           <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
                         </span>
                       )}
                     </span>
                     <span
                       className={`block truncate px-0.5 text-[11px] font-medium ${
-                        isSelected ? 'text-[#f3d694]' : 'text-[#d6c2a2] group-hover:text-[#f7e7c9]'
+                        isSelected ? 'text-[#9bbfec]' : 'text-[#a6bad2] group-hover:text-[#ccdef4]'
                       }`}
                     >
                       {fileNameOf(file)}
@@ -518,10 +518,10 @@ function MapForm({
         </div>
 
         <div className="sm:col-span-2">
-          <div className="rounded-xl border border-[#8f6f47]/40 bg-[#17110c]/55 px-3 py-2.5 text-xs">
+          <div className="rounded-xl border border-[#4b688b]/40 bg-[#0e1722]/55 px-3 py-2.5 text-xs">
             {detecting ? (
-              <p className="flex items-center gap-2 text-[#d9bd8d]">
-                <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-[#dfb877]" />
+              <p className="flex items-center gap-2 text-[#93b0d3]">
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-[#7fa7d7]" />
                 {UI_TEXT.studioDimensionsDetecting}
               </p>
             ) : dimensions ? (
@@ -537,11 +537,11 @@ function MapForm({
                 <span className="min-w-0 break-words">{dimensionError}</span>
               </p>
             ) : (
-              <p className="text-[#9d876b]">{UI_TEXT.studioErrorMapImage}</p>
+              <p className="text-[#5f80a9]">{UI_TEXT.studioErrorMapImage}</p>
             )}
 
             {dimensionsChanged && existingMap && existingMap.markers.length > 0 && (
-              <p className="mt-2 border-t border-[#8f6f47]/25 pt-2 text-[11px] leading-relaxed text-[#d9bd8d]">
+              <p className="mt-2 border-t border-[#4b688b]/25 pt-2 text-[11px] leading-relaxed text-[#93b0d3]">
                 {UI_TEXT.studioMarkersRescaled}
               </p>
             )}
@@ -549,18 +549,18 @@ function MapForm({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#8f6f47]/30 pt-3.5">
+      <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#4b688b]/30 pt-3.5">
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#8d7050]/70 bg-[#2b1d13]/80 px-4 py-2.5 text-sm font-medium text-[#f2e1c2] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+          className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#4d6b90]/70 bg-[#162435]/80 px-4 py-2.5 text-sm font-medium text-[#c6d8ee] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
         >
           {UI_TEXT.studioCancel}
         </button>
         <button
           type="submit"
           disabled={detecting}
-          className="sidebar-cta inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#f2d391]/55 px-5 py-2.5 font-display text-[18px] font-bold text-[#26180b] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2] active:scale-[0.99] disabled:cursor-wait disabled:opacity-65"
+          className="sidebar-cta inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#98bdeb]/55 px-5 py-2.5 font-display text-[18px] font-bold text-[#101d2d] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1] active:scale-[0.99] disabled:cursor-wait disabled:opacity-65"
         >
           {mode === 'create' ? (
             <Plus aria-hidden="true" className="size-4" />
@@ -610,21 +610,21 @@ export function MapManagerModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[92dvh] w-full max-w-[840px] flex-col overflow-hidden rounded-2xl border border-[#b38b52]/55 bg-[#1d150f] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
+        className="flex max-h-[92dvh] w-full max-w-[840px] flex-col overflow-hidden rounded-2xl border border-[#597eac]/55 bg-[#101b28] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
       >
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#b38b52]/30 bg-[#261a11]/80 px-4 py-3.5 sm:px-5">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#597eac]/30 bg-[#142030]/80 px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#e3bd72]/40 bg-[#2f2014] text-[#e3bd72]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#7aa6db]/40 bg-[#172639] text-[#7aa6db]">
               <MapIcon aria-hidden="true" className="size-[18px]" />
             </span>
             <div className="min-w-0">
               <h2
                 id={titleId}
-                className="truncate font-display text-[25px] leading-tight font-bold text-[#f8ead2] sm:text-[28px]"
+                className="truncate font-display text-[25px] leading-tight font-bold text-[#d5e3f5] sm:text-[28px]"
               >
                 {UI_TEXT.studioMapsTitle}
               </h2>
-              <p className="truncate text-[11px] tracking-[0.06em] text-[#b79a72] uppercase">
+              <p className="truncate text-[11px] tracking-[0.06em] text-[#7591b4] uppercase">
                 {UI_TEXT.studioMapsSubtitle.replace('{title}', campaign.name)}
               </p>
             </div>
@@ -635,7 +635,7 @@ export function MapManagerModal({
               onClick={handleRefresh}
               disabled={scanStatus === 'scanning'}
               title={UI_TEXT.studioRefreshFiles}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#8d7050]/65 bg-[#2b1d13]/80 px-2.5 py-2 text-xs font-medium text-[#ecdaba] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#4d6b90]/65 bg-[#162435]/80 px-2.5 py-2 text-xs font-medium text-[#bed1e8] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-wait disabled:opacity-60"
             >
               <RefreshCw
                 aria-hidden="true"
@@ -650,7 +650,7 @@ export function MapManagerModal({
               onClick={onClose}
               aria-label={UI_TEXT.studioClose}
               title={UI_TEXT.studioClose}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#8d7050]/45 bg-[#1b1410]/70 text-[#d9c3a1] transition-colors hover:border-[#e3bd72]/70 hover:bg-[#3a291b] hover:text-[#fff0d2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#4d6b90]/45 bg-[#101b28]/70 text-[#a5bbd5] transition-colors hover:border-[#7aa6db]/70 hover:bg-[#1c2f45] hover:text-[#d7e7fa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
             >
               <X aria-hidden="true" className="size-[18px]" />
             </button>
@@ -681,13 +681,13 @@ export function MapManagerModal({
           ) : (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display text-[24px] leading-tight font-bold text-[#f8ead2]">
+                <h3 className="font-display text-[24px] leading-tight font-bold text-[#d5e3f5]">
                   {UI_TEXT.studioTreeTitle}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setForm({ mode: 'create' })}
-                  className="sidebar-cta inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#f2d391]/55 px-3.5 py-2 text-xs font-bold text-[#26180b] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2] active:scale-[0.99]"
+                  className="sidebar-cta inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#98bdeb]/55 px-3.5 py-2 text-xs font-bold text-[#101d2d] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1] active:scale-[0.99]"
                 >
                   <Plus aria-hidden="true" className="size-4" />
                   {UI_TEXT.studioAddMap}
@@ -695,9 +695,9 @@ export function MapManagerModal({
               </div>
 
               {tree.length === 0 ? (
-                <div className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-dashed border-[#8f6f47]/45 bg-[#120e0a]/45 p-6 text-center">
-                  <MapIcon aria-hidden="true" className="size-6 text-[#c9a46a]" />
-                  <p className="font-display text-[21px] leading-tight font-semibold text-[#f1dfbf]">
+                <div className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-dashed border-[#4b688b]/45 bg-[#0c141d]/45 p-6 text-center">
+                  <MapIcon aria-hidden="true" className="size-6 text-[#7195c2]" />
+                  <p className="font-display text-[21px] leading-tight font-semibold text-[#c3d6ed]">
                     {UI_TEXT.studioMapsEmpty}
                   </p>
                 </div>
@@ -720,10 +720,10 @@ export function MapManagerModal({
                         {depth > 0 && (
                           <span
                             aria-hidden="true"
-                            className="absolute top-4 left-0 h-[calc(100%-16px)] w-2 border-t border-l border-[#8f6f47]/55"
+                            className="absolute top-4 left-0 h-[calc(100%-16px)] w-2 border-t border-l border-[#4b688b]/55"
                           />
                         )}
-                        <div className="flex flex-col gap-2.5 rounded-xl border border-[#8f6f47]/40 bg-[#17110c]/55 p-2.5 sm:flex-row sm:items-center">
+                        <div className="flex flex-col gap-2.5 rounded-xl border border-[#4b688b]/40 bg-[#0e1722]/55 p-2.5 sm:flex-row sm:items-center">
                           <MapThumbnail
                             url={previewUrl(campaign.id, map.image, scanVersion)}
                             alt={map.name}
@@ -735,17 +735,17 @@ export function MapManagerModal({
                                 aria-hidden="true"
                                 className={`size-4 shrink-0 ${LEVEL_TONE[map.level]}`}
                               />
-                              <span className="font-display text-[21px] leading-tight font-bold text-[#f6e5c7]">
+                              <span className="font-display text-[21px] leading-tight font-bold text-[#cbddf2]">
                                 {map.name}
                               </span>
                               {isCurrent && (
-                                <span className="rounded-full border border-[#e3bd72]/45 bg-[#e3bd72]/12 px-2 py-0.5 text-[9px] font-semibold tracking-[0.08em] text-[#efd190] uppercase">
+                                <span className="rounded-full border border-[#7aa6db]/45 bg-[#7aa6db]/12 px-2 py-0.5 text-[9px] font-semibold tracking-[0.08em] text-[#97bbe8] uppercase">
                                   {UI_TEXT.studioCurrentMap}
                                 </span>
                               )}
                             </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#ad977a]">
-                              <code className="font-mono text-[10.5px] text-[#d9bd8d]">{map.id}</code>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#7390b4]">
+                              <code className="font-mono text-[10.5px] text-[#93b0d3]">{map.id}</code>
                               <span aria-hidden="true">·</span>
                               <span>{LEVEL_LABELS[map.level]}</span>
                               <span aria-hidden="true">·</span>
@@ -767,7 +767,7 @@ export function MapManagerModal({
                               <button
                                 type="button"
                                 onClick={() => onOpenMap(map.id)}
-                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#e3bd72]/45 bg-[#e3bd72]/10 px-2.5 py-1.5 text-xs font-semibold text-[#f3d694] transition-colors hover:border-[#e3bd72]/75 hover:bg-[#e3bd72]/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#7aa6db]/45 bg-[#7aa6db]/10 px-2.5 py-1.5 text-xs font-semibold text-[#9bbfec] transition-colors hover:border-[#7aa6db]/75 hover:bg-[#7aa6db]/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
                               >
                                 <MapIcon aria-hidden="true" className="size-3.5" />
                                 {UI_TEXT.studioOpenMap}
@@ -776,7 +776,7 @@ export function MapManagerModal({
                             <button
                               type="button"
                               onClick={() => setForm({ mode: 'edit', mapId: map.id })}
-                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#8d7050]/60 bg-[#2b1d13]/80 px-2.5 py-1.5 text-xs font-medium text-[#ecdaba] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#4d6b90]/60 bg-[#162435]/80 px-2.5 py-1.5 text-xs font-medium text-[#bed1e8] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
                             >
                               <Pencil aria-hidden="true" className="size-3.5" />
                               {UI_TEXT.studioEditMap}

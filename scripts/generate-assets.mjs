@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url'
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const PROJECT_ROOT = resolve(SCRIPT_DIR, '..')
 const CAMPAIGNS_DIR = join(PROJECT_ROOT, 'public', 'campaigns')
+const JOURNAL_DIR = join(PROJECT_ROOT, 'public', 'journal')
 
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'])
 
@@ -32,7 +33,7 @@ async function isRegularFile(path) {
 }
 
 /** Рекурсивно собирает пути изображений относительно папки кампейна (POSIX). */
-async function collectImages(imagesDir, campaignDir) {
+async function collectImages(imagesDir, galleryDir) {
   const collected = []
 
   async function walk(currentDir) {
@@ -58,7 +59,7 @@ async function collectImages(imagesDir, campaignDir) {
       const extension = extname(entry.name).toLowerCase()
       if (!IMAGE_EXTENSIONS.has(extension)) continue
 
-      const relativePath = relative(campaignDir, fullPath).split(sep).join('/')
+      const relativePath = relative(galleryDir, fullPath).split(sep).join('/')
       collected.push(relativePath)
     }
   }
@@ -70,6 +71,11 @@ async function collectImages(imagesDir, campaignDir) {
 }
 
 async function main() {
+  const portraits = (await collectImages(join(JOURNAL_DIR, 'portraits'), JOURNAL_DIR))
+    .filter((path) => path.length <= 512 && !/[\\\p{Cc}]/u.test(path))
+  await writeFile(join(JOURNAL_DIR, 'portraits.json'), `${JSON.stringify(portraits, null, 2)}\n`, 'utf8')
+  console.log(`[assets] Дневник: ${portraits.length} портретов`)
+
   let campaignEntries
   try {
     campaignEntries = await readdir(CAMPAIGNS_DIR, { withFileTypes: true })

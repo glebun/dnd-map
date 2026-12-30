@@ -9,8 +9,6 @@ import {
   LoaderCircle,
   RefreshCw,
   RotateCcw,
-  Shield,
-  ShieldCheck,
   X,
 } from 'lucide-react'
 import { Breadcrumbs } from './components/Breadcrumbs'
@@ -26,6 +24,7 @@ import { SearchAndFilterBar, type SearchSelection } from './components/SearchAnd
 import { LEVEL_LABELS, UI_TEXT } from './content/uiText'
 import { useCampaign } from './hooks/useCampaign'
 import { useLocalStudio } from './hooks/useLocalStudio'
+import { useMasterMode } from './journey/masterContext'
 import {
   pushMapId,
   replaceMapId,
@@ -81,10 +80,10 @@ import {
 import type { SearchScope } from './utils/searchMarkers'
 
 const PRIMARY_BUTTON_CLASS =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#d9b36e]/60 bg-[#d9b36e] px-4 py-2.5 text-sm font-semibold text-[#2a1a0d] transition-colors hover:bg-[#f0cd8a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2]'
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#769fd1]/60 bg-[#769fd1] px-4 py-2.5 text-sm font-semibold text-[#132031] transition-colors hover:bg-[#92b9e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1]'
 
 const SECONDARY_BUTTON_CLASS =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#8d7050]/70 bg-[#2b1d13]/80 px-4 py-2.5 text-sm font-medium text-[#f2e1c2] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d9b36e]'
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#4d6b90]/70 bg-[#162435]/80 px-4 py-2.5 text-sm font-medium text-[#c6d8ee] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#769fd1]'
 
 interface Notice {
   id: number
@@ -147,16 +146,16 @@ function StatusScreen({
   actions,
 }: StatusScreenProps): ReactElement {
   return (
-    <div className="app-backdrop flex h-dvh w-full items-center justify-center p-5 sm:p-8">
+    <div className="app-backdrop flex h-full w-full items-center justify-center p-5 sm:p-8">
       <div
         role={role}
         aria-live={role === 'alert' ? 'assertive' : 'polite'}
-        className="w-full max-w-md rounded-2xl border border-[#8d7050]/50 bg-[#21160f]/90 p-7 text-center shadow-2xl backdrop-blur-sm sm:p-9"
+        className="w-full max-w-md rounded-2xl border border-[#4d6b90]/50 bg-[#121d2b]/90 p-7 text-center shadow-2xl backdrop-blur-sm sm:p-9"
       >
-        <span className="mx-auto flex size-14 items-center justify-center rounded-full border border-[#b08a55]/40 bg-[#2f2014] text-[#e2ba78]">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-full border border-[#5c7fa9]/40 bg-[#172639] text-[#80a8da]">
           {icon}
         </span>
-        <h1 className="mt-5 font-display text-3xl font-bold text-[#f8ecd6]">{title}</h1>
+        <h1 className="mt-5 font-display text-3xl font-bold text-[#d9e6f5]">{title}</h1>
         {children}
         {actions && (
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">{actions}</div>
@@ -184,8 +183,7 @@ interface CampaignExperienceProps {
   onSwitchCampaign: (campaignId: string) => void
   /** Локальная студия доступна только в dev при успешном /__local-studio/ping. */
   localStudioAvailable: boolean
-  /** Включить DM Mode сразу после создания нового кампейна. */
-  initialDmMode?: boolean
+  dmMode: boolean
   studioHint: StudioHintState | null
   onDismissStudioHint: () => void
   onCampaignCreated: (campaign: Campaign) => void
@@ -198,19 +196,16 @@ function CampaignExperience({
   requestedMapId,
   onSwitchCampaign,
   localStudioAvailable,
-  initialDmMode = false,
+  dmMode,
   studioHint,
   onDismissStudioHint,
   onCampaignCreated,
   onCampaignSaved,
 }: CampaignExperienceProps): ReactElement {
   // Черновик читаем синхронно при первом рендере, чтобы F5 сразу восстановил правки.
-  const [draftBootstrap] = useState(() => loadCampaignDraft(campaign.id))
+  const [draftBootstrap] = useState(() => dmMode ? loadCampaignDraft(campaign.id) : null)
   const [workingCampaign, setWorkingCampaign] = useState<Campaign>(
     () => draftBootstrap?.campaign ?? campaign,
-  )
-  const [dmMode, setDmMode] = useState<boolean>(
-    () => draftBootstrap !== null || initialDmMode,
   )
   const [isDirty, setIsDirty] = useState<boolean>(() => draftBootstrap !== null)
   const [draftStatus, setDraftStatus] = useState<DraftStatus>(() =>
@@ -445,59 +440,7 @@ function CampaignExperience({
       : null
   const hasSidebarOpen = sidebarLocation !== null
 
-  // ----- Режим Мастера: включение, горячая клавиша, инструменты ---------------
 
-  const handleToggleDmMode = useCallback((): void => {
-    if (dmMode) {
-      const selectedWasHidden = sidebarMarker?.hidden === true
-      setDmMode(false)
-      setDmTool('move')
-      setMarkerEditor(null)
-      setConfirmDialog(null)
-      setCreateCampaignOpen(false)
-      setMapManagerOpen(false)
-      setFocusRequest(null)
-      if (selectedWasHidden) setSelectedMarker(null)
-      return
-    }
-    setDmMode(true)
-  }, [dmMode, sidebarMarker])
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return
-      if (event.repeat || event.isComposing) return
-      const isDKey = event.code === 'KeyD' || event.key.toLowerCase() === 'd'
-      if (!isDKey) return
-      if (
-        markerEditor !== null ||
-        confirmDialog !== null ||
-        createCampaignOpen ||
-        mapManagerOpen
-      ) {
-        return
-      }
-
-      const target = event.target
-      if (target instanceof HTMLElement) {
-        if (target.isContentEditable) return
-        const tagName = target.tagName
-        if (tagName === 'INPUT' || tagName === 'TEXTAREA' || tagName === 'SELECT') return
-      }
-
-      event.preventDefault()
-      handleToggleDmMode()
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [
-    handleToggleDmMode,
-    markerEditor,
-    confirmDialog,
-    createCampaignOpen,
-    mapManagerOpen,
-  ])
 
   const handleDmToolChange = useCallback((tool: DmTool): void => {
     if (tool === 'add') {
@@ -816,7 +759,7 @@ function CampaignExperience({
     (campaignId: string): void => {
       if (campaignId === workingCampaign.id) return
       // Панель, редактор и подтверждения принадлежат старому кампейну — закрываем
-      // до перехода; сам CampaignExperience перемонтируется по key={campaign.id}.
+      // до перехода; сам CampaignExperience перемонтируется по key={`${campaign.id}:${masterMode}`}.
       setSelectedMarker(null)
       setMarkerEditor(null)
       setConfirmDialog(null)
@@ -831,29 +774,28 @@ function CampaignExperience({
     [workingCampaign.id, onSwitchCampaign],
   )
 
-  const dmModeHint = dmMode ? UI_TEXT.dmModeOnHint : UI_TEXT.dmModeOffHint
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-[#17110c]">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#0e1722]">
       {/* Верхняя панель навигации */}
-      <header className="app-backdrop relative z-[1200] shrink-0 border-b border-[#7c603f]/55 shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
+      <header className="app-backdrop relative z-[1200] shrink-0 border-b border-[#415b7a]/55 shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
         <div className="mx-auto flex w-full max-w-[1800px] items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-5">
           <div className="flex min-w-0 shrink-0 items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#c9a46a]/50 bg-[#2f2014] text-[#e9bf7a] shadow-inner">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#7195c2]/50 bg-[#172639] text-[#82ade1] shadow-inner">
               <Compass aria-hidden="true" className="size-5" />
             </span>
             <div className="hidden min-w-0 sm:block">
-              <p className="font-display text-[21px] leading-none font-bold whitespace-nowrap text-[#f7e7c8]">
+              <p className="font-display text-[21px] leading-none font-bold whitespace-nowrap text-[#ccdef3]">
                 {UI_TEXT.appName}
               </p>
-              <p className="mt-0.5 truncate text-[10px] tracking-[0.08em] text-[#b79d7c] uppercase">
+              <p className="mt-0.5 truncate text-[10px] tracking-[0.08em] text-[#7b96b8] uppercase">
                 {workingCampaign.name}
               </p>
             </div>
           </div>
 
           <div
-            className="mx-0.5 hidden h-8 w-px shrink-0 bg-[#7c603f]/50 sm:block"
+            className="mx-0.5 hidden h-8 w-px shrink-0 bg-[#415b7a]/50 sm:block"
             aria-hidden="true"
           />
 
@@ -863,7 +805,7 @@ function CampaignExperience({
             disabled={parentId === null}
             title={parentId === null ? undefined : UI_TEXT.backHint}
             aria-label={UI_TEXT.back}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#8d7050]/70 bg-[#2b1d13]/80 px-2.5 py-2 text-sm font-medium text-[#f2e1c2] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#3a291b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d9b36e] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#8d7050]/70 disabled:hover:bg-[#2b1d13]/80 sm:px-3"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#4d6b90]/70 bg-[#162435]/80 px-2.5 py-2 text-sm font-medium text-[#c6d8ee] transition-colors hover:border-[#7195c2]/80 hover:bg-[#1c2f45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#769fd1] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#4d6b90]/70 disabled:hover:bg-[#162435]/80 sm:px-3"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             <span>{UI_TEXT.back}</span>
@@ -881,27 +823,10 @@ function CampaignExperience({
               currentCampaignId={workingCampaign.id}
               onSelect={handleCampaignSelect}
             />
-            <span className="hidden shrink-0 rounded-full border border-[#8d7050]/60 bg-[#23170f]/80 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#d8ba86] md:inline-flex">
+            <span className="hidden shrink-0 rounded-full border border-[#4d6b90]/60 bg-[#121e2d]/80 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#8cacd2] md:inline-flex">
               {LEVEL_LABELS[currentMap.level]}
             </span>
-            <button
-              type="button"
-              onClick={handleToggleDmMode}
-              aria-pressed={dmMode}
-              aria-label={UI_TEXT.dmModeToggle}
-              title={dmModeHint}
-              className={`inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] ${
-                dmMode
-                  ? 'border-[#e3bd72]/75 bg-[#e3bd72]/20 text-[#f3d694] shadow-[0_0_18px_rgba(227,189,114,0.3)]'
-                  : 'border-[#8d7050]/55 bg-[#23170f]/75 text-[#b79d7c] hover:border-[#c9a46a]/65 hover:text-[#f2dfbd]'
-              }`}
-            >
-              {dmMode ? (
-                <ShieldCheck aria-hidden="true" className="size-[18px]" />
-              ) : (
-                <Shield aria-hidden="true" className="size-[18px]" />
-              )}
-            </button>
+
           </div>
         </div>
       </header>
@@ -910,14 +835,14 @@ function CampaignExperience({
         <div
           role="status"
           aria-live="polite"
-          className="relative z-[1150] flex shrink-0 items-center gap-2 border-b border-[#7a5f3f]/50 bg-[#2f2114] px-4 py-2 text-sm text-[#f2dfbd] sm:px-6"
+          className="relative z-[1150] flex shrink-0 items-center gap-2 border-b border-[#415a78]/50 bg-[#172639] px-4 py-2 text-sm text-[#c1d5ee] sm:px-6"
         >
-          <Info aria-hidden="true" className="size-4 shrink-0 text-[#dfb877]" />
+          <Info aria-hidden="true" className="size-4 shrink-0 text-[#7fa7d7]" />
           <p className="min-w-0 break-words">
             {UI_TEXT.mapNotFound}{' '}
-            <span className="text-[#bfa888]">
+            <span className="text-[#88a1bf]">
               (запрошено:{' '}
-              <code className="font-mono text-xs text-[#e7c489]">{missingMapNotice}</code>)
+              <code className="font-mono text-xs text-[#90b4e0]">{missingMapNotice}</code>)
             </span>
           </p>
         </div>
@@ -927,9 +852,9 @@ function CampaignExperience({
         <div
           role="status"
           aria-live="polite"
-          className="relative z-[1150] flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#7a5f3f]/50 bg-[#2f2114] px-4 py-2.5 text-sm text-[#f2dfbd] sm:px-6"
+          className="relative z-[1150] flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#415a78]/50 bg-[#172639] px-4 py-2.5 text-sm text-[#c1d5ee] sm:px-6"
         >
-          <FolderPlus aria-hidden="true" className="size-4 shrink-0 text-[#e3bd72]" />
+          <FolderPlus aria-hidden="true" className="size-4 shrink-0 text-[#7aa6db]" />
           <p className="min-w-0 flex-1 basis-[260px] break-words leading-relaxed">
             {UI_TEXT.studioCreatedHint.replace('{id}', workingCampaign.id)}
           </p>
@@ -940,7 +865,7 @@ function CampaignExperience({
                 void handleRefreshFiles()
               }}
               disabled={scanStatus === 'scanning'}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#e3bd72]/55 bg-[#e3bd72]/12 px-2.5 py-1.5 text-xs font-semibold text-[#f3d694] transition-colors hover:border-[#e3bd72]/80 hover:bg-[#e3bd72]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#7aa6db]/55 bg-[#7aa6db]/12 px-2.5 py-1.5 text-xs font-semibold text-[#9bbfec] transition-colors hover:border-[#7aa6db]/80 hover:bg-[#7aa6db]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-wait disabled:opacity-60"
             >
               <RefreshCw
                 aria-hidden="true"
@@ -954,7 +879,7 @@ function CampaignExperience({
             onClick={onDismissStudioHint}
             aria-label={UI_TEXT.studioDismissHint}
             title={UI_TEXT.studioDismissHint}
-            className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#bfa888] transition-colors hover:bg-[#3a291b] hover:text-[#f7e7c9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+            className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#88a1bf] transition-colors hover:bg-[#1c2f45] hover:text-[#ccdef4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db]"
           >
             <X aria-hidden="true" className="size-4" />
           </button>
@@ -1093,7 +1018,7 @@ function CampaignExperience({
           key={notice.id}
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed top-4 left-1/2 z-[1400] max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-full border border-[#e3bd72]/55 bg-[#241910]/95 px-4 py-2 text-center text-sm font-medium text-[#f8e7c6] shadow-[0_14px_36px_rgba(0,0,0,0.55)] backdrop-blur-md"
+          className="pointer-events-none fixed top-4 left-1/2 z-[1400] max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-full border border-[#7aa6db]/55 bg-[#131f2e]/95 px-4 py-2 text-center text-sm font-medium text-[#caddf4] shadow-[0_14px_36px_rgba(0,0,0,0.55)] backdrop-blur-md"
         >
           {notice.text}
         </div>
@@ -1112,24 +1037,16 @@ export default function App(): ReactElement {
     useCampaign(requestedCampaignId)
   const localStudio = useLocalStudio()
   const [studioHint, setStudioHint] = useState<StudioHintState | null>(null)
-  const [autoDmCampaignId, setAutoDmCampaignId] = useState<string | null>(null)
+  const masterMode = useMasterMode()
 
   const handleCampaignCreated = useCallback((created: Campaign): void => {
     setStudioHint({ campaignId: created.id })
-    setAutoDmCampaignId(created.id)
     switchCampaign(created.id)
   }, [])
 
   const handleDismissStudioHint = useCallback((): void => {
     setStudioHint(null)
   }, [])
-
-  // DM Mode для только что созданного кампейна включается один раз при первом монтировании.
-  useEffect(() => {
-    if (status === 'ready' && campaign !== null && autoDmCampaignId === campaign.id) {
-      setAutoDmCampaignId(null)
-    }
-  }, [status, campaign, autoDmCampaignId])
 
   // При смене ?campaign= (переключатель или кнопки браузера) useCampaign ещё
   // хранит предыдущую кампанию до срабатывания эффекта. Не рендерим старый
@@ -1142,14 +1059,14 @@ export default function App(): ReactElement {
     requestedOrDefaultCampaignId !== undefined &&
     campaign.id !== requestedOrDefaultCampaignId
 
-  if (status === 'loading' || isCampaignTransition) {
+  if (status === 'loading' || isCampaignTransition || masterMode === null) {
     return (
       <StatusScreen
         icon={<LoaderCircle aria-hidden="true" className="size-7 animate-spin" />}
         title={UI_TEXT.loadingCampaign}
         role="status"
       >
-        <p className="mt-2 text-sm text-[#c8b08d]">{UI_TEXT.appTagline}</p>
+        <p className="mt-2 text-sm text-[#91a8c4]">{UI_TEXT.appTagline}</p>
       </StatusScreen>
     )
   }
@@ -1181,23 +1098,23 @@ export default function App(): ReactElement {
           </>
         }
       >
-        <p className="mt-2 text-sm leading-relaxed break-words text-[#d9c3a1]">
+        <p className="mt-2 text-sm leading-relaxed break-words text-[#a5bbd5]">
           {error?.message ?? UI_TEXT.errorHint}
         </p>
-        <p className="mt-2 text-xs text-[#a98f70]">{UI_TEXT.errorHint}</p>
+        <p className="mt-2 text-xs text-[#6a89af]">{UI_TEXT.errorHint}</p>
       </StatusScreen>
     )
   }
 
   return (
     <CampaignExperience
-      key={campaign.id}
+      key={`${campaign.id}:${masterMode}`}
       campaign={campaign}
       campaigns={index?.campaigns ?? []}
       requestedMapId={requestedMapId}
       onSwitchCampaign={switchCampaign}
       localStudioAvailable={localStudio.available}
-      initialDmMode={autoDmCampaignId === campaign.id}
+      dmMode={masterMode}
       studioHint={studioHint && studioHint.campaignId === campaign.id ? studioHint : null}
       onDismissStudioHint={handleDismissStudioHint}
       onCampaignCreated={handleCampaignCreated}

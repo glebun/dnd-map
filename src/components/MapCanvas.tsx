@@ -695,27 +695,27 @@ export function MapCanvas({
       >
         <div
           role="alert"
-          className="w-full max-w-md rounded-2xl border border-[#8e4a3d]/60 bg-[#22160f]/95 p-6 text-center shadow-2xl backdrop-blur-sm sm:p-8"
+          className="w-full max-w-md rounded-2xl border border-[#8e4a3d]/60 bg-[#121e2c]/95 p-6 text-center shadow-2xl backdrop-blur-sm sm:p-8"
         >
           <span className="mx-auto flex size-14 items-center justify-center rounded-full border border-[#a8553f]/50 bg-[#3a1c14]/80 text-[#f0a584]">
             <AlertTriangle aria-hidden="true" className="size-7" />
           </span>
-          <p className="mt-4 text-[11px] font-semibold tracking-[0.2em] text-[#c79563] uppercase">
+          <p className="mt-4 text-[11px] font-semibold tracking-[0.2em] text-[#6b91c0] uppercase">
             {map.name}
           </p>
-          <h2 className="mt-1 font-display text-2xl font-bold text-[#f7ead2]">
+          <h2 className="mt-1 font-display text-2xl font-bold text-[#d5e3f4]">
             {UI_TEXT.imageErrorTitle}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#d8c3a3]">
+          <p className="mt-2 text-sm leading-relaxed text-[#a7bbd4]">
             {UI_TEXT.imageErrorHint}
           </p>
           {imageError && (
-            <p className="mt-1 text-xs break-words text-[#a98f70]">{imageError}</p>
+            <p className="mt-1 text-xs break-words text-[#6a89af]">{imageError}</p>
           )}
           <button
             type="button"
             onClick={handleRetry}
-            className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#d9b36e]/60 bg-[#d9b36e] px-4 py-2.5 text-sm font-semibold text-[#2a1a0d] transition-colors hover:bg-[#f0cd8a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2]"
+            className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#769fd1]/60 bg-[#769fd1] px-4 py-2.5 text-sm font-semibold text-[#132031] transition-colors hover:bg-[#92b9e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1]"
           >
             <RotateCcw aria-hidden="true" className="size-4" />
             {UI_TEXT.retry}
@@ -753,12 +753,12 @@ export function MapCanvas({
         <div
           role="status"
           aria-live="polite"
-          className="absolute inset-0 z-[1100] flex items-center justify-center bg-[#120d09]/72 p-5 backdrop-blur-[2px]"
+          className="absolute inset-0 z-[1100] flex items-center justify-center bg-[#0c131c]/72 p-5 backdrop-blur-[2px]"
         >
-          <div className="flex items-center gap-3 rounded-xl border border-[#8d7050]/60 bg-[#22170f]/95 px-5 py-4 text-sm text-[#f2e1c2] shadow-2xl">
+          <div className="flex items-center gap-3 rounded-xl border border-[#4d6b90]/60 bg-[#121e2c]/95 px-5 py-4 text-sm text-[#c6d8ee] shadow-2xl">
             <LoaderCircle
               aria-hidden="true"
-              className="size-5 animate-spin text-[#dfb877]"
+              className="size-5 animate-spin text-[#7fa7d7]"
             />
             <span className="font-medium">{UI_TEXT.imageLoading}</span>
           </div>
@@ -766,8 +766,8 @@ export function MapCanvas({
       )}
 
       {readyForCurrentMap && visibleMarkersOnMap.length === 0 && (
-        <div className="pointer-events-none absolute top-5 left-1/2 z-[1020] flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#8a6d4a]/70 bg-[#21170f]/95 px-4 py-2 text-sm whitespace-nowrap text-[#f1dfbf] shadow-xl">
-          <MapPinOff aria-hidden="true" className="size-4 text-[#d9b36e]" />
+        <div className="pointer-events-none absolute top-5 left-1/2 z-[1020] flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#4a678a]/70 bg-[#121d2b]/95 px-4 py-2 text-sm whitespace-nowrap text-[#c3d6ed] shadow-xl">
+          <MapPinOff aria-hidden="true" className="size-4 text-[#769fd1]" />
           <span>{UI_TEXT.emptyMap}</span>
         </div>
       )}
@@ -778,20 +778,20 @@ export function MapCanvas({
           aria-live="polite"
           className="pointer-events-none absolute inset-x-3 top-1/2 z-[1020] flex -translate-y-1/2 justify-center"
         >
-          <div className="pointer-events-auto w-full max-w-sm rounded-2xl border border-[#8f6f47]/55 bg-[#1d150f]/95 p-6 text-center shadow-2xl backdrop-blur-md">
-            <span className="mx-auto flex size-12 items-center justify-center rounded-full border border-[#8f6f47]/40 bg-[#17110c]/70 text-[#d9b36e]">
+          <div className="pointer-events-auto w-full max-w-sm rounded-2xl border border-[#4b688b]/55 bg-[#101b28]/95 p-6 text-center shadow-2xl backdrop-blur-md">
+            <span className="mx-auto flex size-12 items-center justify-center rounded-full border border-[#4b688b]/40 bg-[#0e1722]/70 text-[#769fd1]">
               <SearchX aria-hidden="true" className="size-5" />
             </span>
-            <p className="mt-3 font-display text-[26px] leading-tight font-semibold text-[#f7e8cd]">
+            <p className="mt-3 font-display text-[26px] leading-tight font-semibold text-[#d0e0f4]">
               {UI_TEXT.filteredEmptyTitle}
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#b29c7f]">
+            <p className="mt-1 text-xs leading-relaxed text-[#7a95b7]">
               {UI_TEXT.filteredEmptyHint}
             </p>
             <button
               type="button"
               onClick={onResetFilters}
-              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e3bd72]/55 bg-[#e3bd72] px-4 py-2 text-sm font-semibold text-[#23160a] transition-colors hover:bg-[#f0cf90] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7dba2]"
+              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#7aa6db]/55 bg-[#7aa6db] px-4 py-2 text-sm font-semibold text-[#0f1c2b] transition-colors hover:bg-[#97bce9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1]"
             >
               <RotateCcw aria-hidden="true" className="size-4" />
               {UI_TEXT.showAllMarkers}

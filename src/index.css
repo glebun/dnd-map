@@ -10,13 +10,13 @@
 }
 
 :root {
-  --dnd-gold: #e3bd72;
-  --dnd-gold-soft: rgba(227, 189, 114, 0.16);
-  --dnd-gold-border: rgba(227, 189, 114, 0.5);
-  --dnd-panel: #1d150f;
-  --dnd-panel-raised: #2b1d13;
-  --dnd-ink: #f4ead7;
-  --dnd-muted: #bfa888;
+  --dnd-accent: #7aa6db;
+  --dnd-accent-soft: rgba(122, 166, 219, 0.16);
+  --dnd-accent-border: rgba(122, 166, 219, 0.5);
+  --dnd-panel: #101b28;
+  --dnd-panel-raised: #162435;
+  --dnd-ink: #d9e4f2;
+  --dnd-muted: #88a1bf;
 }
 
 @layer base {
@@ -27,13 +27,13 @@
   }
 
   html {
-    background-color: #17110c;
+    background-color: #0e1722;
   }
 
   body {
     min-width: 320px;
     overflow: hidden;
-    background-color: #17110c;
+    background-color: #0e1722;
     font-family: var(--font-sans);
     color: var(--dnd-ink);
     text-rendering: optimizeLegibility;
@@ -52,21 +52,21 @@
 }
 
 /* --------------------------------------------------------------------------
-   Общая атмосфера: тёмный пергамент, графит и золото
+   Общая атмосфера: тёмно-синие поверхности и холодные акценты
    -------------------------------------------------------------------------- */
 
 .app-backdrop {
-  background-color: #17110c;
+  background-color: #0e1722;
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(122, 89, 54, 0.28), transparent 55%),
-    radial-gradient(circle at 12% 100%, rgba(80, 46, 32, 0.28), transparent 50%),
-    radial-gradient(circle at 90% 85%, rgba(62, 45, 30, 0.2), transparent 45%);
+    radial-gradient(circle at 50% 0%, rgba(59, 85, 117, 0.28), transparent 55%),
+    radial-gradient(circle at 12% 100%, rgba(32, 54, 80, 0.28), transparent 50%),
+    radial-gradient(circle at 90% 85%, rgba(30, 50, 74, 0.2), transparent 45%);
 }
 
 .app-map-surface {
-  background-color: #14100c;
+  background-color: #0d1520;
   background-image:
-    radial-gradient(ellipse at center, #2b2119 0%, #17120e 68%, #0f0b08 100%);
+    radial-gradient(ellipse at center, #172739 0%, #0e1823 68%, #0a1119 100%);
 }
 
 .app-map-surface::before {
@@ -146,8 +146,8 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--cat-accent, #e3bd72);
-  box-shadow: 0 0 8px var(--cat-glow, rgba(227, 189, 114, 0.35));
+  background: var(--cat-accent, #7aa6db);
+  box-shadow: 0 0 8px var(--cat-glow, rgba(122, 166, 219, 0.35));
 }
 
 .sidebar-category-badge {
@@ -155,9 +155,9 @@
   align-items: center;
   gap: 0.4rem;
   border-radius: 999px;
-  border: 1px solid var(--cat-border, var(--dnd-gold-border));
-  background: var(--cat-soft, var(--dnd-gold-soft));
-  color: var(--cat-accent, var(--dnd-gold));
+  border: 1px solid var(--cat-border, var(--dnd-accent-border));
+  background: var(--cat-soft, var(--dnd-accent-soft));
+  color: var(--cat-accent, var(--dnd-accent));
   padding: 0.3rem 0.7rem;
   font-size: 11px;
   font-weight: 700;
@@ -181,7 +181,7 @@
   user-select: none;
   -webkit-user-drag: none;
   animation: dnd-map-reveal 420ms ease-out both;
-  box-shadow: 0 0 0 1px rgba(227, 189, 114, 0.18);
+  box-shadow: 0 0 0 1px rgba(122, 166, 219, 0.18);
 }
 
 @keyframes dnd-map-reveal {
@@ -195,7 +195,7 @@
 
 .dnd-map .leaflet-control-zoom {
   overflow: hidden;
-  border: 1px solid rgba(213, 178, 118, 0.45);
+  border: 1px solid rgba(125, 161, 206, 0.45);
   border-radius: 10px;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
 }
@@ -203,9 +203,9 @@
 .dnd-map .leaflet-control-zoom a {
   width: 34px;
   height: 34px;
-  border-bottom-color: rgba(213, 178, 118, 0.25);
-  background-color: #2a1e15;
-  color: #f0ddba;
+  border-bottom-color: rgba(125, 161, 206, 0.25);
+  background-color: #162436;
+  color: #bed3ec;
   font-family: var(--font-sans);
   line-height: 32px;
 }
@@ -215,26 +215,26 @@
 }
 
 .dnd-map .leaflet-control-zoom a:hover {
-  background-color: #3a2a1d;
-  color: #fff2d8;
+  background-color: #1d3047;
+  color: #dceafb;
 }
 
 .dnd-map .leaflet-control-zoom a.leaflet-disabled {
-  background-color: #211811;
-  color: #6f5e4b;
+  background-color: #121e2d;
+  color: #415a79;
 }
 
 .dnd-map .leaflet-control-attribution {
   border-top-left-radius: 8px;
-  background: rgba(23, 17, 12, 0.78);
-  color: #b9a587;
+  background: rgba(14, 23, 34, 0.78);
+  color: #849dbc;
   font-size: 11px;
   padding: 2px 8px;
   backdrop-filter: blur(6px);
 }
 
 .dnd-map .leaflet-control-attribution a {
-  color: #dfc08e;
+  color: #94b3d9;
 }
 
 /* --------------------------------------------------------------------------
@@ -252,8 +252,8 @@
 
 .dnd-marker-icon:focus-visible .dnd-pin__disc {
   box-shadow:
-    0 0 0 2px #1b1410,
-    0 0 0 4px #f3d38e;
+    0 0 0 2px #101b28,
+    0 0 0 4px #96bceb;
 }
 
 .dnd-pin {
@@ -261,7 +261,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  color: var(--cat-accent, var(--dnd-gold));
+  color: var(--cat-accent, var(--dnd-accent));
   transform-origin: 50% 96%;
   filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.55));
   transition:
@@ -271,14 +271,14 @@
 }
 
 .dnd-marker-icon--portal .dnd-pin {
-  color: var(--dnd-gold);
+  color: var(--dnd-accent);
   filter:
-    drop-shadow(0 0 6px rgba(227, 189, 114, 0.3))
+    drop-shadow(0 0 6px rgba(122, 166, 219, 0.3))
     drop-shadow(0 5px 6px rgba(0, 0, 0, 0.55));
 }
 
 .dnd-pin--sealed {
-  color: #a99579;
+  color: #708eb2;
   opacity: 0.92;
   filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5));
 }
@@ -301,30 +301,30 @@
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  border: 1.5px solid var(--cat-accent, var(--dnd-gold));
+  border: 1.5px solid var(--cat-accent, var(--dnd-accent));
   background: radial-gradient(
     circle at 34% 28%,
-    var(--cat-soft, rgba(227, 189, 114, 0.25)) 0%,
-    var(--cat-deep, #5e4320) 48%,
-    #120d0a 100%
+    var(--cat-soft, rgba(122, 166, 219, 0.25)) 0%,
+    var(--cat-deep, #284262) 48%,
+    #0c141d 100%
   );
   box-shadow:
-    inset 0 0 0 2px rgba(15, 11, 8, 0.55),
+    inset 0 0 0 2px rgba(10, 17, 25, 0.55),
     0 1px 0 rgba(255, 255, 255, 0.1);
-  color: #fff4dd;
+  color: #e1edfb;
   transition: box-shadow 160ms ease;
 }
 
 .dnd-marker-icon--portal .dnd-pin__disc {
-  border-color: var(--dnd-gold);
+  border-color: var(--dnd-accent);
   box-shadow:
-    inset 0 0 0 2px rgba(15, 11, 8, 0.55),
-    0 0 0 1px rgba(227, 189, 114, 0.25);
+    inset 0 0 0 2px rgba(10, 17, 25, 0.55),
+    0 0 0 1px rgba(122, 166, 219, 0.25);
 }
 
 .dnd-pin--sealed .dnd-pin__disc {
-  border-color: #c2ad8a;
-  background: radial-gradient(circle at 34% 28%, #5b4d3d 0%, #3a3026 50%, #15110d 100%);
+  border-color: #8ba3c1;
+  background: radial-gradient(circle at 34% 28%, #354a63 0%, #20344d 50%, #0e1621 100%);
   filter: saturate(0.55);
 }
 
@@ -350,9 +350,9 @@
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  border: 1px solid #c2ad8a;
-  background: #1b1410;
-  color: #f0dfc1;
+  border: 1px solid #8ba3c1;
+  background: #101b28;
+  color: #c5d7ec;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
@@ -388,9 +388,9 @@
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  border: 1px solid #e3bd72;
-  background: #2a1d12;
-  color: #f3d694;
+  border: 1px solid #7aa6db;
+  background: #152334;
+  color: #9bbfec;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
@@ -428,7 +428,7 @@
   aspect-ratio: 1;
   transform: translate(-50%, -50%) scale(0.85);
   border-radius: 999px;
-  border: 2px solid var(--dnd-gold);
+  border: 2px solid var(--dnd-accent);
   opacity: 0;
   pointer-events: none;
 }
@@ -447,7 +447,7 @@
 .dnd-marker-icon--portal:hover .dnd-pin,
 .dnd-marker-icon--portal:focus-visible .dnd-pin {
   filter:
-    drop-shadow(0 0 9px rgba(227, 189, 114, 0.55))
+    drop-shadow(0 0 9px rgba(122, 166, 219, 0.55))
     drop-shadow(0 8px 8px rgba(0, 0, 0, 0.6));
 }
 
@@ -482,10 +482,10 @@
    -------------------------------------------------------------------------- */
 
 .dnd-map .leaflet-tooltip.dnd-tooltip {
-  border: 1px solid rgba(227, 189, 114, 0.55);
+  border: 1px solid rgba(122, 166, 219, 0.55);
   border-radius: 10px;
-  background: #1d150f;
-  color: #f7e7c9;
+  background: #101b28;
+  color: #ccdef4;
   padding: 6px 11px 7px;
   font-family: var(--font-sans);
   font-size: 12px;
@@ -495,19 +495,19 @@
 }
 
 .dnd-map .leaflet-tooltip-top.dnd-tooltip::before {
-  border-top-color: #1d150f;
+  border-top-color: #101b28;
 }
 
 .dnd-map .leaflet-tooltip-bottom.dnd-tooltip::before {
-  border-bottom-color: #1d150f;
+  border-bottom-color: #101b28;
 }
 
 .dnd-map .leaflet-tooltip-left.dnd-tooltip::before {
-  border-left-color: #1d150f;
+  border-left-color: #101b28;
 }
 
 .dnd-map .leaflet-tooltip-right.dnd-tooltip::before {
-  border-right-color: #1d150f;
+  border-right-color: #101b28;
 }
 
 .dnd-tooltip__name {
@@ -516,7 +516,7 @@
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.015em;
-  color: #f9ecd3;
+  color: #d6e4f6;
 }
 
 .dnd-tooltip__hint {
@@ -526,15 +526,15 @@
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #dcb878;
+  color: #80a6d5;
 }
 
 .dnd-tooltip__hint--muted {
-  color: #b9a587;
+  color: #849dbc;
 }
 
 .dnd-tooltip__hint--dm {
-  color: #f0cf90;
+  color: #97bce9;
 }
 
 /* --------------------------------------------------------------------------
@@ -542,11 +542,11 @@
    -------------------------------------------------------------------------- */
 
 .location-sidebar {
-  background-color: #1c140e;
+  background-color: #101a27;
   background-image:
-    radial-gradient(120% 55% at 100% 0%, rgba(217, 179, 110, 0.12), transparent 55%),
-    radial-gradient(90% 45% at 0% 100%, rgba(90, 54, 34, 0.22), transparent 60%),
-    linear-gradient(180deg, #251a12 0%, #1b130d 55%, #15100b 100%);
+    radial-gradient(120% 55% at 100% 0%, rgba(118, 159, 209, 0.12), transparent 55%),
+    radial-gradient(90% 45% at 0% 100%, rgba(40, 66, 97, 0.22), transparent 60%),
+    linear-gradient(180deg, #142030 0%, #0f1925 55%, #0d1520 100%);
 }
 
 .location-sidebar::before {
@@ -558,18 +558,18 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(240, 205, 138, 0.7),
-    rgba(160, 118, 62, 0.15) 35%,
-    rgba(160, 118, 62, 0.15) 70%,
-    rgba(240, 205, 138, 0.4)
+    rgba(146, 185, 232, 0.7),
+    rgba(69, 107, 153, 0.15) 35%,
+    rgba(69, 107, 153, 0.15) 70%,
+    rgba(146, 185, 232, 0.4)
   );
 }
 
 .sidebar-illustration {
   position: relative;
   background:
-    radial-gradient(circle at 50% 35%, rgba(217, 179, 110, 0.13), transparent 60%),
-    linear-gradient(160deg, #241910 0%, #120e0a 100%);
+    radial-gradient(circle at 50% 35%, rgba(118, 159, 209, 0.13), transparent 60%),
+    linear-gradient(160deg, #131f2e 0%, #0c141d 100%);
 }
 
 .sidebar-illustration::after {
@@ -577,7 +577,7 @@
   position: absolute;
   inset: 7px;
   pointer-events: none;
-  border: 1px solid rgba(217, 179, 110, 0.18);
+  border: 1px solid rgba(118, 159, 209, 0.18);
   border-radius: 4px;
 }
 
@@ -592,38 +592,38 @@
   content: "";
   height: 1px;
   flex: 1;
-  background: linear-gradient(90deg, transparent, rgba(217, 179, 110, 0.35), transparent);
+  background: linear-gradient(90deg, transparent, rgba(118, 159, 209, 0.35), transparent);
 }
 
 .sidebar-cta {
-  background-image: linear-gradient(180deg, #efcf8f 0%, #d9b36e 55%, #c49a52 100%);
+  background-image: linear-gradient(180deg, #96bbe8 0%, #769fd1 55%, #5b86bb 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
 .sidebar-cta:hover {
-  background-image: linear-gradient(180deg, #f8dfae 0%, #e7c47f 55%, #d0a75f 100%);
+  background-image: linear-gradient(180deg, #b4d0f2 0%, #87afdf 55%, #6793c8 100%);
 }
 
 /* Контрастный блок заметок Мастера */
 .dm-notes-panel {
-  background-color: #2a1c10;
+  background-color: #152232;
   background-image:
-    radial-gradient(120% 80% at 0% 0%, rgba(227, 189, 114, 0.16), transparent 55%),
+    radial-gradient(120% 80% at 0% 0%, rgba(122, 166, 219, 0.16), transparent 55%),
     repeating-linear-gradient(
       135deg,
-      rgba(227, 189, 114, 0.045) 0 1px,
+      rgba(122, 166, 219, 0.045) 0 1px,
       transparent 1px 8px
     );
   box-shadow:
-    inset 0 1px 0 rgba(255, 235, 190, 0.08),
+    inset 0 1px 0 rgba(197, 220, 248, 0.08),
     0 10px 24px rgba(0, 0, 0, 0.25);
 }
 
 .dm-toolbar {
   background-image:
-    linear-gradient(180deg, rgba(55, 38, 24, 0.96) 0%, rgba(24, 17, 11, 0.97) 100%);
+    linear-gradient(180deg, rgba(27, 44, 65, 0.96) 0%, rgba(14, 23, 34, 0.97) 100%);
 }
 
 select {
@@ -631,14 +631,14 @@ select {
 }
 
 select option {
-  background-color: #1d150f;
-  color: #f4ead7;
+  background-color: #101b28;
+  color: #d9e4f2;
 }
 
 .sidebar-scroll,
 .dnd-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(217, 179, 110, 0.35) transparent;
+  scrollbar-color: rgba(118, 159, 209, 0.35) transparent;
 }
 
 .sidebar-scroll::-webkit-scrollbar,
@@ -650,7 +650,7 @@ select option {
 .sidebar-scroll::-webkit-scrollbar-thumb,
 .dnd-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(217, 179, 110, 0.32);
+  background: rgba(118, 159, 209, 0.32);
 }
 
 .sidebar-scroll::-webkit-scrollbar-track,
@@ -672,14 +672,14 @@ select option {
 
 .search-panel {
   background:
-    linear-gradient(180deg, rgba(42, 29, 19, 0.97) 0%, rgba(25, 18, 12, 0.96) 100%);
+    linear-gradient(180deg, rgba(21, 35, 52, 0.97) 0%, rgba(14, 24, 35, 0.96) 100%);
   box-shadow:
     0 18px 40px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(255, 238, 200, 0.06);
+    inset 0 1px 0 rgba(206, 225, 249, 0.06);
 }
 
 .search-input::placeholder {
-  color: rgba(191, 168, 136, 0.62);
+  color: rgba(136, 161, 191, 0.62);
 }
 
 .search-input::-webkit-search-cancel-button,

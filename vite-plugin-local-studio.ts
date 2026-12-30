@@ -3,7 +3,7 @@
  *
  * Плагин подключается только в режиме разработки (см. vite.config.ts) и не попадает
  * в production-сборку и vite preview. Все операции с файловой системой ограничены
- * папкой public/campaigns/<id>/: ID проверяется slug-регуляркой, относительные пути
+ * папкой public/campaigns/<id>/ и файлом открытых досье. ID проверяется slug-регуляркой, пути
  * проверяются на выход за пределы папки кампейна, JSON пишется атомарно.
  */
 import { randomBytes } from 'node:crypto'
@@ -11,6 +11,8 @@ import { readFile, readdir, rename, rm, stat, unlink, writeFile, mkdir } from 'n
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import path from 'node:path'
 import type { Plugin, ViteDevServer } from 'vite'
+import { publicJournalPath, publicJournalSchema } from './src/journey/journalData.ts'
+import { activeSession } from './server/master-session.mjs'
 
 const PREFIX = '/__local-studio'
 const MAX_BODY_BYTES = 5 * 1024 * 1024
@@ -787,6 +789,28 @@ async function handleStudioRequest(
     return
   }
 
+  if (pathname === `${PREFIX}/journal`) {
+    if (req.method !== 'PUT') {
+      sendJson(res, 405, { ok: false, error: 'Метод не поддерживается.' })
+      return
+    }
+
+    const host = req.headers.host ?? ''
+    if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host)
+        || req.headers.origin !== `http://${host}`) {
+      throw studioError('Публикация дневника доступна на локальном dev-сервере.', 403)
+    }
+
+    const parsed = publicJournalSchema.safeParse(await readJsonBody(req))
+    if (!parsed.success) throw studioError('Некорректный формат открытых досье.')
+    await atomicWriteFile(
+      path.resolve(campaignsDir, '..', publicJournalPath),
+      `${JSON.stringify(parsed.data, null, 2)}\n`,
+    )
+    sendJson(res, 200, { ok: true })
+    return
+  }
+
   if (pathname === `${PREFIX}/campaigns`) {
     if (req.method !== 'POST') {
       sendJson(res, 405, { ok: false, error: 'Метод не поддерживается.' })
@@ -828,7 +852,7 @@ function extractPathname(rawUrl: string | undefined): string {
   }
 }
 
-export function localStudioPlugin(): Plugin {
+export function localStudioPlugin(env: Record<string, string>): Plugin {
   let campaignsDir = ''
   let logger: ViteDevServer['config']['logger'] | null = null
 
@@ -847,7 +871,13 @@ export function localStudioPlugin(): Plugin {
           next()
           return
         }
-        void handleStudioRequest(req, res, pathname, campaignsDir).catch((error: unknown) => {
+        const run = async () => {
+          if (pathname !== `${PREFIX}/ping` && !await activeSession(req.headers.cookie ?? '', env.MASTER_SESSION_SECRET)) {
+            throw studioError('Войдите в режим Мастера.', 401)
+          }
+          await handleStudioRequest(req, res, pathname, campaignsDir)
+        }
+        void run().catch((error: unknown) => {
           const statusCode =
             error instanceof Error && typeof (error as StudioError).statusCode === 'number'
               ? ((error as StudioError).statusCode as number)
