@@ -1,4 +1,4 @@
-import type { Campaign, CampaignMap } from '../types/campaign'
+import type { Campaign, CampaignMap, MapLevel } from '../types/campaign'
 import type {
   FlatCampaignMapNode,
   MapUpdatePatch,
@@ -100,6 +100,222 @@ export function rescaleMarkerCoords(
   ]
 }
 
+/** Редактируемые уровни некорневой карты (world бывает только у корня). */
+export const EDITABLE_MAP_LEVELS: readonly MapLevel[] = ['region', 'city', 'dungeon']
+
+export type MapHierarchyErrorCode =
+  | 'map-not-found'
+  | 'root-immutable'
+  | 'non-root-world'
+  | 'parent-required'
+  | 'parent-missing'
+  | 'parent-self'
+  | 'parent-cycle'
+  | 'parent-too-deep'
+  | 'level-too-deep-for-children'
+
+export interface MapDeletionImpact {
+  mapId: string
+  canDelete: boolean
+  descendantCount: number
+  affectedPortalCount: number
+  subtreeIds: ReadonlySet<string>
+}
+
+export interface DeleteCampaignMapsResult {
+  campaign: Campaign
+  removedMapIds: string[]
+  clearedPortalCount: number
+}
+
+/**
+ * Возвращает ID карты и всех её потомков по parentId.
+ * Защищено от циклов; сама карта входит в множество.
+ */
+export function collectMapSubtreeIds(
+  maps: readonly CampaignMap[],
+  rootId: string,
+): Set<string> {
+  const childrenByParent = new Map<string, CampaignMap[]>()
+  for (const map of maps) {
+    if (map.parentId === null) continue
+    const list = childrenByParent.get(map.parentId)
+    if (list) list.push(map)
+    else childrenByParent.set(map.parentId, [map])
+  }
+
+  const subtree = new Set<string>()
+  const queue: string[] = [rootId]
+  while (queue.length > 0) {
+    const currentId = queue.pop()
+    if (currentId === undefined || subtree.has(currentId)) continue
+    subtree.add(currentId)
+    for (const child of childrenByParent.get(currentId) ?? []) {
+      if (!subtree.has(child.id)) queue.push(child.id)
+    }
+  }
+  return subtree
+}
+
+/**
+ * Родители, доступные для карты на заданном уровне:
+ * исключаются сама карта и все её потомки (защита от циклов),
+ * а также карты, уровень которых глубже целевого уровня.
+ */
+export function getAvailableMapParents(
+  maps: readonly CampaignMap[],
+  mapId: string | null,
+  level: MapLevel,
+): CampaignMap[] {
+  const excluded = mapId !== null ? collectMapSubtreeIds(maps, mapId) : new Set<string>()
+  const targetRank = MAP_LEVEL_RANK[level]
+  return maps.filter(
+    (map) => !excluded.has(map.id) && MAP_LEVEL_RANK[map.level] <= targetRank,
+  )
+}
+
+/**
+ * Уровни, доступные некорневой карте: region | city | dungeon,
+ * причём уровень карты не может стать глубже уровня её существующих дочерних карт.
+ */
+export function getAvailableMapLevels(
+  maps: readonly CampaignMap[],
+  mapId: string,
+): MapLevel[] {
+  const map = maps.find((item) => item.id === mapId)
+  if (!map) return []
+  if (map.parentId === null) return [map.level]
+
+  const childRanks = maps
+    .filter((item) => item.parentId === mapId)
+    .map((item) => MAP_LEVEL_RANK[item.level])
+  const maxRank =
+    childRanks.length > 0 ? Math.min(...childRanks) : MAP_LEVEL_RANK.dungeon
+  return EDITABLE_MAP_LEVELS.filter((level) => MAP_LEVEL_RANK[level] <= maxRank)
+}
+
+/**
+ * Проверяет смену level/parentId карты по правилам валидатора:
+ * корень неизменяем; у некорневой карты есть родитель; нет циклов;
+ * уровень родителя не глубже уровня карты; карта не глубже своих детей.
+ */
+export function validateMapHierarchyChange(
+  campaign: Campaign,
+  mapId: string,
+  next: { level: MapLevel; parentId: string | null },
+): MapHierarchyErrorCode | null {
+  const map = campaign.maps.find((item) => item.id === mapId)
+  if (!map) return 'map-not-found'
+
+  if (map.parentId === null) {
+    if (next.level !== 'world' || next.parentId !== null) return 'root-immutable'
+    return null
+  }
+
+  if (next.level === 'world') return 'non-root-world'
+  if (next.parentId === null || next.parentId.trim().length === 0) return 'parent-required'
+
+  const parent = campaign.maps.find((item) => item.id === next.parentId)
+  if (!parent) return 'parent-missing'
+  if (parent.id === mapId) return 'parent-self'
+  if (collectMapSubtreeIds(campaign.maps, mapId).has(parent.id)) return 'parent-cycle'
+  if (MAP_LEVEL_RANK[parent.level] > MAP_LEVEL_RANK[next.level]) return 'parent-too-deep'
+
+  const hasTooShallowChild = campaign.maps.some(
+    (child) =>
+      child.parentId === mapId &&
+      MAP_LEVEL_RANK[child.level] < MAP_LEVEL_RANK[next.level],
+  )
+  if (hasTooShallowChild) return 'level-too-deep-for-children'
+
+  return null
+}
+
+/** Оценивает последствия каскадного удаления карты (без изменения данных). */
+export function getMapDeletionImpact(
+  campaign: Campaign,
+  mapId: string,
+): MapDeletionImpact {
+  const map = campaign.maps.find((item) => item.id === mapId)
+  if (!map || map.parentId === null) {
+    return {
+      mapId,
+      canDelete: false,
+      descendantCount: 0,
+      affectedPortalCount: 0,
+      subtreeIds: new Set<string>(),
+    }
+  }
+
+  const subtreeIds = collectMapSubtreeIds(campaign.maps, mapId)
+  let affectedPortalCount = 0
+  for (const item of campaign.maps) {
+    if (subtreeIds.has(item.id)) continue
+    for (const marker of item.markers) {
+      if (
+        marker.type === 'portal' &&
+        marker.targetMapId !== undefined &&
+        subtreeIds.has(marker.targetMapId)
+      ) {
+        affectedPortalCount += 1
+      }
+    }
+  }
+
+  return {
+    mapId,
+    canDelete: true,
+    descendantCount: Math.max(0, subtreeIds.size - 1),
+    affectedPortalCount,
+    subtreeIds,
+  }
+}
+
+/**
+ * Иммутабельно удаляет некорневую карту и всё её поддерево.
+ * У порталов на оставшихся картах, ведущих на удалённые карты, очищается targetMapId
+ * (портал остаётся type: "portal" и становится запечатанным).
+ */
+export function deleteCampaignMaps(
+  campaign: Campaign,
+  mapId: string,
+): DeleteCampaignMapsResult {
+  const map = campaign.maps.find((item) => item.id === mapId)
+  if (!map || map.parentId === null) {
+    return { campaign, removedMapIds: [], clearedPortalCount: 0 }
+  }
+
+  const subtreeIds = collectMapSubtreeIds(campaign.maps, mapId)
+  let clearedPortalCount = 0
+
+  const maps = campaign.maps
+    .filter((item) => !subtreeIds.has(item.id))
+    .map((item) => {
+      let markersChanged = false
+      const markers = item.markers.map((marker) => {
+        if (
+          marker.type !== 'portal' ||
+          marker.targetMapId === undefined ||
+          !subtreeIds.has(marker.targetMapId)
+        ) {
+          return marker
+        }
+        markersChanged = true
+        clearedPortalCount += 1
+        const sealed = { ...marker }
+        delete sealed.targetMapId
+        return sealed
+      })
+      return markersChanged ? { ...item, markers } : item
+    })
+
+  return {
+    campaign: { ...campaign, maps },
+    removedMapIds: Array.from(subtreeIds),
+    clearedPortalCount,
+  }
+}
+
 /** Иммутабельно добавляет карту; при дубликате ID возвращает исходный кампейн. */
 export function addCampaignMap(campaign: Campaign, map: CampaignMap): Campaign {
   if (campaign.maps.some((item) => item.id === map.id)) return campaign
@@ -107,7 +323,8 @@ export function addCampaignMap(campaign: Campaign, map: CampaignMap): Campaign {
 }
 
 /**
- * Иммутабельно обновляет название/картинку/размеры карты.
+ * Иммутабельно обновляет название/картинку/размеры/level/parentId карты.
+ * Невалидную смену иерархии отклоняет (возвращает исходный кампейн).
  * Если размеры изменились, координаты меток масштабируются и ограничиваются новыми границами.
  */
 export function updateCampaignMap(
@@ -115,6 +332,21 @@ export function updateCampaignMap(
   mapId: string,
   patch: MapUpdatePatch,
 ): Campaign {
+  const existingMap = campaign.maps.find((map) => map.id === mapId)
+  if (!existingMap) return campaign
+
+  const nextLevel = patch.level ?? existingMap.level
+  const nextParentId =
+    patch.parentId !== undefined ? patch.parentId : existingMap.parentId
+
+  if (nextLevel !== existingMap.level || nextParentId !== existingMap.parentId) {
+    const hierarchyError = validateMapHierarchyChange(campaign, mapId, {
+      level: nextLevel,
+      parentId: nextParentId,
+    })
+    if (hierarchyError !== null) return campaign
+  }
+
   let changed = false
   const maps = campaign.maps.map((map) => {
     if (map.id !== mapId) return map
@@ -126,7 +358,9 @@ export function updateCampaignMap(
       nextName === map.name &&
       nextImage === map.image &&
       nextWidth === map.width &&
-      nextHeight === map.height
+      nextHeight === map.height &&
+      nextLevel === map.level &&
+      nextParentId === map.parentId
     ) {
       return map
     }
@@ -150,6 +384,8 @@ export function updateCampaignMap(
       image: nextImage,
       width: nextWidth,
       height: nextHeight,
+      level: nextLevel,
+      parentId: nextParentId,
       markers,
     }
   })

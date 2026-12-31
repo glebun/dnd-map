@@ -27,7 +27,7 @@ export default function Site() {
   const route = (id: string) => id === 'map' ? `${base}?${mapParams}` : `${base}?section=${id}`
 
   return (
-    <MasterMode>{(masterControl) => <div className={`journey-site${section === 'map' ? ' journey-site--map' : ''}`}>
+    <MasterMode>{(masterControl, toggleMasterMode) => <div className={`journey-site${section === 'map' ? ' journey-site--map' : ''}`}>
       <header className="journey-top">
         <div className="journey-top-inner">
           <a className="journey-brand" href={base} aria-label="My Journey, главная">
@@ -74,7 +74,7 @@ export default function Site() {
         </main>
       ) : (
         <Suspense fallback={<div className="journey-container journey-content" role="status">Загрузка…</div>}>
-          {section === 'map' && <div className="journey-map"><CampaignMap /></div>}
+          {section === 'map' && <div className="journey-map"><CampaignMap onExitDmMode={toggleMasterMode} /></div>}
           {section === 'journal' && <Journal />}
           {section === 'games' && <Games />}
         </Suspense>

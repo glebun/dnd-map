@@ -47,7 +47,9 @@ export type MarkerEditorState =
   | { key: string; mode: 'create'; coords: MarkerCoords }
   | { key: string; mode: 'edit'; markerId: string }
 
-/** Подтверждение опасного действия (удаление метки или сброс правок). */
+/** Подтверждение опасного действия (удаление метки/карты/кампейна или сброс правок). */
 export type ConfirmDialogState =
   | { kind: 'delete'; markerId: string; markerName: string }
   | { kind: 'reset' }
+  | { kind: 'delete-map'; mapId: string }
+  | { kind: 'delete-campaign'; campaignId: string; campaignName: string }

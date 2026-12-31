@@ -36,7 +36,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={messageId}
-        className="w-full max-w-[430px] overflow-hidden rounded-2xl border border-[#597eac]/55 bg-[#101b28] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
+        className="max-h-[92dvh] w-full max-w-[430px] overflow-y-auto rounded-2xl border border-[#597eac]/55 bg-[#101b28] shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
       >
         <div className="flex items-start gap-3 px-5 pt-5 pb-2">
           <span

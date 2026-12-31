@@ -3,6 +3,7 @@ import type { Campaign } from '../types/campaign'
 import type {
   LocalStudioCreateInput,
   LocalStudioCreateResponse,
+  LocalStudioDeleteResponse,
   LocalStudioScanResponse,
   LocalStudioScanResult,
   LocalStudioSaveResponse,
@@ -108,4 +109,20 @@ export async function saveLocalCampaign(
     throw new Error(UI_TEXT.studioResponseError)
   }
   return response.campaign
+}
+
+/** Удаляет кампейн и его папку на диске (только локальный dev-API). */
+export async function deleteCampaign(campaignId: string): Promise<LocalStudioDeleteResponse> {
+  const response = await studioRequest<LocalStudioDeleteResponse>(
+    `/campaigns/${encodeURIComponent(campaignId)}`,
+    { method: 'DELETE' },
+  )
+  if (
+    typeof response.deletedCampaignId !== 'string' ||
+    typeof response.defaultCampaignId !== 'string' ||
+    !isStringArray(response.remainingCampaignIds)
+  ) {
+    throw new Error(UI_TEXT.studioResponseError)
+  }
+  return response
 }

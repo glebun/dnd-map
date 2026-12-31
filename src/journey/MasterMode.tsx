@@ -59,7 +59,9 @@ function LoginDialog({ onClose, onLogin }: { onClose: () => void; onLogin: () =>
   )
 }
 
-export default function MasterMode({ children }: { children: (control: ReactNode) => ReactNode }) {
+export default function MasterMode({ children }: {
+  children: (control: ReactNode, toggle: () => void) => ReactNode
+}) {
   const [active, setActive] = useState<boolean | null>(null)
   const [open, setOpen] = useState(false)
   const [exitError, setExitError] = useState('')
@@ -128,7 +130,7 @@ export default function MasterMode({ children }: { children: (control: ReactNode
 
   return (
     <masterContext.Provider value={active}>
-      {children(button)}
+      {children(button, toggle)}
       {open && <LoginDialog onClose={() => setOpen(false)} onLogin={() => { setOpen(false); setActive(true) }} />}
       {exitError && <p className="journey-master-error" role="alert">{exitError}</p>}
     </masterContext.Provider>

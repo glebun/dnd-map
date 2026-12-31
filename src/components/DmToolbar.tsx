@@ -6,6 +6,7 @@ import {
   Download,
   HardDriveDownload,
   LoaderCircle,
+  LogOut,
   Map as MapIcon,
   MapPinPlus,
   MousePointerClick,
@@ -15,6 +16,7 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
+  Trash2,
 } from 'lucide-react'
 import { UI_TEXT } from '../content/uiText'
 import type { DmTool } from '../types/dm'
@@ -32,15 +34,19 @@ export interface DmToolbarProps {
   draftSavedAt: number | null
   onReset: () => void
   onExport: () => void
+  onExitDmMode: () => void
   /** Локальная студия доступна только в dev при успешном ping. */
   localStudio: boolean
   scanStatus: LocalStudioScanStatus
   diskSaveStatus: DiskSaveStatus
   diskSavedAt: number | null
+  campaignCount: number
+  campaignDeleting: boolean
   onNewCampaign: () => void
   onRefreshFiles: () => void
   onOpenMapManager: () => void
   onSaveToDisk: () => void
+  onDeleteCampaign: () => void
 }
 
 function formatTime(timestamp: number): string {
@@ -62,18 +68,24 @@ export function DmToolbar({
   draftSavedAt,
   onReset,
   onExport,
+  onExitDmMode,
   localStudio,
   scanStatus,
   diskSaveStatus,
   diskSavedAt,
+  campaignCount,
+  campaignDeleting,
   onNewCampaign,
   onRefreshFiles,
   onOpenMapManager,
   onSaveToDisk,
+  onDeleteCampaign,
 }: DmToolbarProps): ReactElement {
   const isAddMode = tool === 'add'
   const isSavingToDisk = localStudio && diskSaveStatus === 'saving'
   const isScanning = scanStatus === 'scanning'
+  const studioBusy = isSavingToDisk || campaignDeleting
+  const deleteCampaignDisabled = studioBusy || campaignCount <= 1
 
   let statusText: string = UI_TEXT.dmDraftIdle
   let StatusIcon = Save
@@ -108,23 +120,35 @@ export function DmToolbar({
       aria-label={UI_TEXT.dmToolbarAria}
       className="dm-toolbar absolute bottom-3 left-3 z-[1060] w-[min(420px,calc(100vw-24px))] rounded-2xl border border-[#597eac]/60 bg-[#101b28]/95 p-2.5 shadow-[0_18px_45px_rgba(0,0,0,0.55)] backdrop-blur-md"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#7aa6db]/45 bg-[#7aa6db]/10 px-2.5 py-1 text-[10px] font-bold tracking-[0.13em] text-[#97bbe8] uppercase">
           <ShieldCheck aria-hidden="true" className="size-3.5" />
           {UI_TEXT.dmToolbarTitle}
         </span>
 
-        <span
-          role="status"
-          aria-live="polite"
-          className={`inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium ${statusColor}`}
-        >
-          <StatusIcon
-            aria-hidden="true"
-            className={`size-3.5 shrink-0 ${statusSpinning ? 'animate-spin' : ''}`}
-          />
-          <span className="truncate">{statusText}</span>
-        </span>
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+          <span
+            role="status"
+            aria-live="polite"
+            className={`inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium ${statusColor}`}
+          >
+            <StatusIcon
+              aria-hidden="true"
+              className={`size-3.5 shrink-0 ${statusSpinning ? 'animate-spin' : ''}`}
+            />
+            <span className="truncate">{statusText}</span>
+          </span>
+          <button
+            type="button"
+            onClick={onExitDmMode}
+            title={UI_TEXT.dmExitHint}
+            aria-label={UI_TEXT.dmExitHint}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[#8d7050]/55 bg-[#1d150f]/70 px-1.5 py-1 text-[10px] font-medium whitespace-nowrap text-[#d9c3a1] transition-colors hover:border-[#c9a46a]/80 hover:bg-[#2b1d13] hover:text-[#f7e7c9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e3bd72]"
+          >
+            <LogOut aria-hidden="true" className="size-3.5 shrink-0 text-[#c9a46a]" />
+            {UI_TEXT.dmExit}
+          </button>
+        </div>
       </div>
 
       <div className="mt-2 flex items-center rounded-lg border border-[#4b688b]/50 bg-[#0c141d]/80 p-0.5">
@@ -183,7 +207,7 @@ export function DmToolbar({
             <button
               type="button"
               onClick={onNewCampaign}
-              disabled={isSavingToDisk}
+              disabled={studioBusy}
               className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#4b688b]/55 bg-[#101b28]/80 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#bed1e8] transition-colors hover:border-[#7195c2]/80 hover:bg-[#162435] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Plus aria-hidden="true" className="size-3.5 shrink-0 text-[#7aa6db]" />
@@ -192,7 +216,7 @@ export function DmToolbar({
             <button
               type="button"
               onClick={onRefreshFiles}
-              disabled={isScanning || isSavingToDisk}
+              disabled={isScanning || studioBusy}
               className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#4b688b]/55 bg-[#101b28]/80 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#bed1e8] transition-colors hover:border-[#7195c2]/80 hover:bg-[#162435] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-wait disabled:opacity-55"
             >
               <RefreshCw
@@ -206,7 +230,7 @@ export function DmToolbar({
           <button
             type="button"
             onClick={onOpenMapManager}
-            disabled={isSavingToDisk}
+            disabled={studioBusy}
             className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#4b688b]/55 bg-[#101b28]/80 px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#bed1e8] transition-colors hover:border-[#7195c2]/80 hover:bg-[#162435] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7aa6db] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <MapIcon aria-hidden="true" className="size-3.5 shrink-0 text-[#7195c2]" />
@@ -216,7 +240,7 @@ export function DmToolbar({
           <button
             type="button"
             onClick={onSaveToDisk}
-            disabled={isSavingToDisk}
+            disabled={studioBusy}
             className="sidebar-cta mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#98bdeb]/55 px-3 py-2 font-display text-[17px] font-bold text-[#101d2d] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8c9f1] active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
           >
             {isSavingToDisk ? (
@@ -225,6 +249,25 @@ export function DmToolbar({
               <HardDriveDownload aria-hidden="true" className="size-4" />
             )}
             {isSavingToDisk ? UI_TEXT.studioSaving : UI_TEXT.studioSaveToDisk}
+          </button>
+
+          <button
+            type="button"
+            onClick={onDeleteCampaign}
+            disabled={deleteCampaignDisabled}
+            title={
+              campaignCount <= 1
+                ? UI_TEXT.studioDeleteCampaignUnavailable
+                : UI_TEXT.studioDeleteCampaign
+            }
+            className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#a8553f]/55 bg-[#3a1c14]/55 px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-[#f0a58c] transition-colors hover:border-[#d67a66]/80 hover:bg-[#4a2118] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0a58c] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#a8553f]/55 disabled:hover:bg-[#3a1c14]/55"
+          >
+            {campaignDeleting ? (
+              <LoaderCircle aria-hidden="true" className="size-3.5 shrink-0 animate-spin" />
+            ) : (
+              <Trash2 aria-hidden="true" className="size-3.5 shrink-0" />
+            )}
+            {UI_TEXT.studioDeleteCampaign}
           </button>
         </div>
       )}

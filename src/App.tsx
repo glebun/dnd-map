@@ -70,10 +70,13 @@ import {
 } from './utils/campaignDraft'
 import {
   addCampaignMap,
+  deleteCampaignMaps,
+  getMapDeletionImpact,
   updateCampaignMap,
 } from './utils/campaignMapsEditing'
 import { downloadCampaignJson } from './utils/downloadCampaign'
 import {
+  deleteCampaign,
   saveLocalCampaign,
   scanLocalCampaign,
 } from './utils/localStudioApi'
@@ -88,6 +91,68 @@ const SECONDARY_BUTTON_CLASS =
 interface Notice {
   id: number
   text: string
+}
+
+interface ConfirmDialogContent {
+  title: string
+  message: string
+  confirmLabel: string
+  tone: 'danger' | 'default'
+}
+
+function resolveConfirmDialogContent(
+  dialog: ConfirmDialogState,
+  campaign: Campaign,
+): ConfirmDialogContent {
+  if (dialog.kind === 'delete') {
+    return {
+      title: UI_TEXT.confirmDeleteTitle,
+      message: UI_TEXT.confirmDeleteMessage.replace('{name}', dialog.markerName),
+      confirmLabel: UI_TEXT.confirmDeleteAction,
+      tone: 'danger',
+    }
+  }
+  if (dialog.kind === 'reset') {
+    return {
+      title: UI_TEXT.confirmResetTitle,
+      message: UI_TEXT.confirmResetMessage,
+      confirmLabel: UI_TEXT.confirmResetAction,
+      tone: 'default',
+    }
+  }
+  if (dialog.kind === 'delete-map') {
+    const map = campaign.maps.find((item) => item.id === dialog.mapId)
+    const impact = getMapDeletionImpact(campaign, dialog.mapId)
+    if (!map || !impact.canDelete) {
+      return {
+        title: UI_TEXT.confirmDeleteMapTitle,
+        message: UI_TEXT.studioMapDeleteError,
+        confirmLabel: UI_TEXT.confirmDeleteMapAction,
+        tone: 'danger',
+      }
+    }
+    let message =
+      impact.descendantCount > 0
+        ? UI_TEXT.confirmDeleteMapCascade
+            .replace('{name}', map.name)
+            .replace('{count}', String(impact.descendantCount))
+        : UI_TEXT.confirmDeleteMapSimple.replace('{name}', map.name)
+    if (impact.affectedPortalCount > 0) {
+      message += ` ${UI_TEXT.confirmDeleteMapPortals.replace('{count}', String(impact.affectedPortalCount))}`
+    }
+    return {
+      title: UI_TEXT.confirmDeleteMapTitle,
+      message,
+      confirmLabel: UI_TEXT.confirmDeleteMapAction,
+      tone: 'danger',
+    }
+  }
+  return {
+    title: UI_TEXT.confirmDeleteCampaignTitle,
+    message: UI_TEXT.confirmDeleteCampaignMessage.replace('{name}', dialog.campaignName),
+    confirmLabel: UI_TEXT.confirmDeleteCampaignAction,
+    tone: 'danger',
+  }
 }
 
 function createFormValues(coords: MarkerCoords): MarkerFormValues {
@@ -188,6 +253,7 @@ interface CampaignExperienceProps {
   onDismissStudioHint: () => void
   onCampaignCreated: (campaign: Campaign) => void
   onCampaignSaved: (campaign: Campaign) => void
+  onExitDmMode: () => void
 }
 
 function CampaignExperience({
@@ -201,6 +267,7 @@ function CampaignExperience({
   onDismissStudioHint,
   onCampaignCreated,
   onCampaignSaved,
+  onExitDmMode,
 }: CampaignExperienceProps): ReactElement {
   // Черновик читаем синхронно при первом рендере, чтобы F5 сразу восстановил правки.
   const [draftBootstrap] = useState(() => dmMode ? loadCampaignDraft(campaign.id) : null)
@@ -242,6 +309,7 @@ function CampaignExperience({
   const [scanVersion, setScanVersion] = useState(0)
   const [diskSaveStatus, setDiskSaveStatus] = useState<DiskSaveStatus>('idle')
   const [diskSavedAt, setDiskSavedAt] = useState<number | null>(null)
+  const [campaignDeleting, setCampaignDeleting] = useState(false)
 
   const showNotice = useCallback((text: string): void => {
     setNotice({ id: Date.now(), text })
@@ -580,6 +648,30 @@ function CampaignExperience({
     setMapManagerOpen(true)
   }, [localStudioAvailable])
 
+  const handleRequestDeleteMap = useCallback(
+    (mapId: string): void => {
+      const impact = getMapDeletionImpact(workingCampaign, mapId)
+      if (!impact.canDelete) return
+      setConfirmDialog({ kind: 'delete-map', mapId })
+    },
+    [workingCampaign],
+  )
+
+  const handleRequestDeleteCampaign = useCallback((): void => {
+    if (!localStudioAvailable || campaigns.length <= 1 || campaignDeleting) return
+    setConfirmDialog({
+      kind: 'delete-campaign',
+      campaignId: workingCampaign.id,
+      campaignName: workingCampaign.name,
+    })
+  }, [
+    localStudioAvailable,
+    campaigns.length,
+    campaignDeleting,
+    workingCampaign.id,
+    workingCampaign.name,
+  ])
+
   const handleAddCampaignMap = useCallback(
     (map: CampaignMap): void => {
       const next = addCampaignMap(workingCampaign, map)
@@ -632,6 +724,81 @@ function CampaignExperience({
     showNotice,
   ])
 
+  const handleConfirmDeleteMap = useCallback(
+    (mapId: string): void => {
+      const deletedMap = workingCampaign.maps.find((map) => map.id === mapId)
+      const impact = getMapDeletionImpact(workingCampaign, mapId)
+      if (!deletedMap || !impact.canDelete) return
+
+      const result = deleteCampaignMaps(workingCampaign, mapId)
+      if (result.removedMapIds.length === 0) return
+      const next = result.campaign
+      applyCampaignChange(next)
+
+      if (impact.subtreeIds.has(currentMap.id)) {
+        let destination = deletedMap.parentId ?? workingCampaign.startMapId
+        if (!next.maps.some((map) => map.id === destination)) {
+          destination = next.startMapId ?? next.maps[0]?.id ?? destination
+        }
+        navigateToMap(destination)
+      }
+
+      const removedCount = result.removedMapIds.length
+      const removedText =
+        removedCount > 1
+          ? UI_TEXT.studioMapsDeletedCascade.replace('{count}', String(removedCount))
+          : UI_TEXT.studioMapDeleted
+      const clearedText =
+        result.clearedPortalCount > 0
+          ? ` ${UI_TEXT.studioMapMoveTargetCleared.replace('{count}', String(result.clearedPortalCount))}`
+          : ''
+      showNotice(`${removedText}${clearedText}`)
+    },
+    [
+      workingCampaign,
+      currentMap.id,
+      applyCampaignChange,
+      navigateToMap,
+      showNotice,
+    ],
+  )
+
+  const handleDeleteCampaign = useCallback(
+    async (campaignId: string): Promise<void> => {
+      if (!localStudioAvailable || campaignDeleting) return
+      if (campaigns.length <= 1) {
+        showNotice(UI_TEXT.studioDeleteCampaignUnavailable)
+        return
+      }
+      setCampaignDeleting(true)
+      try {
+        const response = await deleteCampaign(campaignId)
+        clearCampaignDraft(campaignId)
+        const nextCampaignId =
+          response.remainingCampaignIds[0] ?? response.defaultCampaignId
+        if (!nextCampaignId) {
+          throw new Error(UI_TEXT.studioCampaignDeleteError)
+        }
+        setCampaignDeleting(false)
+        onSwitchCampaign(nextCampaignId)
+      } catch (error) {
+        setCampaignDeleting(false)
+        showNotice(
+          error instanceof Error && error.message
+            ? error.message
+            : UI_TEXT.studioCampaignDeleteError,
+        )
+      }
+    },
+    [
+      localStudioAvailable,
+      campaignDeleting,
+      campaigns.length,
+      onSwitchCampaign,
+      showNotice,
+    ],
+  )
+
   const handleConfirmDialog = useCallback((): void => {
     if (!confirmDialog) return
     if (confirmDialog.kind === 'delete') {
@@ -645,7 +812,10 @@ function CampaignExperience({
         previous?.mode === 'edit' && previous.markerId === markerId ? null : previous,
       )
       showNotice(UI_TEXT.toastMarkerDeleted)
-    } else {
+      setConfirmDialog(null)
+      return
+    }
+    if (confirmDialog.kind === 'reset') {
       clearCampaignDraft(workingCampaign.id)
       setWorkingCampaign(campaign)
       setIsDirty(false)
@@ -660,9 +830,28 @@ function CampaignExperience({
       setCreateCampaignOpen(false)
       setMapManagerOpen(false)
       showNotice(UI_TEXT.toastDraftReset)
+      setConfirmDialog(null)
+      return
     }
+    if (confirmDialog.kind === 'delete-map') {
+      const mapId = confirmDialog.mapId
+      setConfirmDialog(null)
+      handleConfirmDeleteMap(mapId)
+      return
+    }
+    const { campaignId } = confirmDialog
     setConfirmDialog(null)
-  }, [confirmDialog, currentMap.id, workingCampaign, campaign, applyCampaignChange, showNotice])
+    void handleDeleteCampaign(campaignId)
+  }, [
+    confirmDialog,
+    currentMap.id,
+    workingCampaign,
+    campaign,
+    applyCampaignChange,
+    showNotice,
+    handleConfirmDeleteMap,
+    handleDeleteCampaign,
+  ])
 
   // Значения формы: из выбранной метки или из координат клика в режиме добавления.
   const editorMarker =
@@ -774,7 +963,6 @@ function CampaignExperience({
     [workingCampaign.id, onSwitchCampaign],
   )
 
-
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-[#0e1722]">
       {/* Верхняя панель навигации */}
@@ -826,7 +1014,6 @@ function CampaignExperience({
             <span className="hidden shrink-0 rounded-full border border-[#4d6b90]/60 bg-[#121e2d]/80 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#8cacd2] md:inline-flex">
               {LEVEL_LABELS[currentMap.level]}
             </span>
-
           </div>
         </div>
       </header>
@@ -926,10 +1113,13 @@ function CampaignExperience({
             draftSavedAt={draftSavedAt}
             onReset={handleResetRequest}
             onExport={handleExport}
+            onExitDmMode={onExitDmMode}
             localStudio={localStudioAvailable}
             scanStatus={scanStatus}
             diskSaveStatus={diskSaveStatus}
             diskSavedAt={diskSavedAt}
+            campaignCount={campaigns.length}
+            campaignDeleting={campaignDeleting}
             onNewCampaign={handleOpenCreateCampaign}
             onRefreshFiles={() => {
               void handleRefreshFiles()
@@ -938,6 +1128,7 @@ function CampaignExperience({
             onSaveToDisk={() => {
               void handleSaveToDisk()
             }}
+            onDeleteCampaign={handleRequestDeleteCampaign}
           />
         )}
 
@@ -985,32 +1176,26 @@ function CampaignExperience({
           onOpenMap={handleOpenMapFromManager}
           onAddMap={handleAddCampaignMap}
           onUpdateMap={handleUpdateCampaignMap}
+          onRequestDeleteMap={handleRequestDeleteMap}
           onClose={() => setMapManagerOpen(false)}
         />
       )}
 
       {confirmDialog && (
-        <ConfirmDialog
-          title={
-            confirmDialog.kind === 'delete'
-              ? UI_TEXT.confirmDeleteTitle
-              : UI_TEXT.confirmResetTitle
-          }
-          message={
-            confirmDialog.kind === 'delete'
-              ? UI_TEXT.confirmDeleteMessage.replace('{name}', confirmDialog.markerName)
-              : UI_TEXT.confirmResetMessage
-          }
-          confirmLabel={
-            confirmDialog.kind === 'delete'
-              ? UI_TEXT.confirmDeleteAction
-              : UI_TEXT.confirmResetAction
-          }
-          cancelLabel={UI_TEXT.confirmCancel}
-          tone={confirmDialog.kind === 'delete' ? 'danger' : 'default'}
-          onConfirm={handleConfirmDialog}
-          onCancel={() => setConfirmDialog(null)}
-        />
+        (() => {
+          const content = resolveConfirmDialogContent(confirmDialog, workingCampaign)
+          return (
+            <ConfirmDialog
+              title={content.title}
+              message={content.message}
+              confirmLabel={content.confirmLabel}
+              cancelLabel={UI_TEXT.confirmCancel}
+              tone={content.tone}
+              onConfirm={handleConfirmDialog}
+              onCancel={() => setConfirmDialog(null)}
+            />
+          )
+        })()
       )}
 
       {notice && (
@@ -1031,7 +1216,7 @@ function CampaignExperience({
 // Корень приложения: определяет кампанию по URL и загружает её
 // ---------------------------------------------------------------------------
 
-export default function App(): ReactElement {
+export default function App({ onExitDmMode }: { onExitDmMode: () => void }): ReactElement {
   const { campaignId: requestedCampaignId, mapId: requestedMapId } = useUrlLocation()
   const { status, campaign, index, error, retry, applySavedCampaign } =
     useCampaign(requestedCampaignId)
@@ -1119,6 +1304,7 @@ export default function App(): ReactElement {
       onDismissStudioHint={handleDismissStudioHint}
       onCampaignCreated={handleCampaignCreated}
       onCampaignSaved={applySavedCampaign}
+      onExitDmMode={onExitDmMode}
     />
   )
 }

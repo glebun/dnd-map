@@ -62,8 +62,8 @@
     {
       "id": "narfanis",
       "name": "Narfanis",
-      "level": "region",
-      "parentId": "world",
+      "level": "city",
+      "parentId": "nilia",
       "image": "maps/Narfanis.jpeg",
       "width": 2336,
       "height": 1752,

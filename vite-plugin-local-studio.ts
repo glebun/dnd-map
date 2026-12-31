@@ -755,6 +755,123 @@ async function scanCampaign(
   sendJson(res, 200, { ok: true, maps, images })
 }
 
+async function deleteCampaign(
+  res: ServerResponse,
+  campaignsDir: string,
+  campaignId: string,
+): Promise<void> {
+  const campDir = resolveCampaignDir(campaignsDir, campaignId)
+  const indexPath = path.join(campaignsDir, 'index.json')
+  const originalIndexText = await readFile(indexPath, 'utf8')
+  const index = await readCampaignIndex(indexPath)
+  const rawEntries = index.campaigns as unknown[]
+  const entries = rawEntries.filter(isRecord)
+
+  if (!entries.some((entry) => entry.id === campaignId)) {
+    throw studioError(`Кампейн «${campaignId}» не найден в реестре.`, 404)
+  }
+  if (entries.length <= 1) {
+    throw studioError('Нельзя удалить последний оставшийся кампейн: в реестре должен остаться хотя бы один.', 409)
+  }
+  if (!(await pathExists(campDir))) {
+    throw studioError(`Папка кампейна «${campaignId}» не найдена на диске.`, 404)
+  }
+
+  const remainingEntries = entries.filter((entry) => entry.id !== campaignId)
+  const remainingCampaignIds = remainingEntries
+    .map((entry) => entry.id)
+    .filter((id): id is string => typeof id === 'string')
+  if (remainingCampaignIds.length === 0) {
+    throw studioError('Нельзя удалить последний оставшийся кампейн: в реестре должен остаться хотя бы один.', 409)
+  }
+
+  let nextDefaultCampaignId =
+    typeof index.defaultCampaignId === 'string' ? index.defaultCampaignId : ''
+  if (
+    nextDefaultCampaignId === campaignId ||
+    !remainingCampaignIds.includes(nextDefaultCampaignId)
+  ) {
+    nextDefaultCampaignId = remainingCampaignIds[0]
+  }
+
+  const nextIndex = {
+    ...index,
+    defaultCampaignId: nextDefaultCampaignId,
+    campaigns: rawEntries.filter(
+      (entry) => !(isRecord(entry) && entry.id === campaignId),
+    ),
+  }
+
+  const nextIndexText = `${JSON.stringify(nextIndex, null, 2)}\n`
+
+  // Сначала убираем папку в скрытый trash рядом с кампейнами, затем атомарно
+  // обновляем index.json и только после этого безвозвратно удаляем trash.
+  // Если запись index.json не удалась — возвращаем папку на место.
+  const trashPath = path.join(
+    campaignsDir,
+    `.deleting-${campaignId}-${process.pid}-${Date.now()}-${randomBytes(4).toString('hex')}`,
+  )
+  let movedToTrash = false
+  try {
+    await rename(campDir, trashPath)
+    movedToTrash = true
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code
+    const renameLocked =
+      code === 'EPERM' || code === 'EACCES' || code === 'EBUSY' || code === 'ENOTEMPTY'
+    if (!renameLocked) throw error
+
+    // Windows + Vite watcher: rename наблюдаемой папки может вернуть EPERM,
+    // хотя файлы внутри не заблокированы и rm(..., { recursive: true }) работает.
+    // В этом случае пишем индекс атомарно и удаляем папку напрямую; при ошибке
+    // удаления возвращаем исходный index.json.
+    await atomicWriteFile(indexPath, nextIndexText)
+    try {
+      await rm(campDir, { recursive: true, force: true })
+    } catch (removeError) {
+      try {
+        await atomicWriteFile(indexPath, originalIndexText)
+      } catch {
+        // Не удалось откатить index.json — пробрасываем исходную ошибку удаления.
+      }
+      throw removeError
+    }
+    sendJson(res, 200, {
+      ok: true,
+      deletedCampaignId: campaignId,
+      defaultCampaignId: nextDefaultCampaignId,
+      remainingCampaignIds,
+    })
+    return
+  }
+
+  try {
+    await atomicWriteFile(indexPath, nextIndexText)
+  } catch (error) {
+    if (movedToTrash && !(await pathExists(campDir))) {
+      try {
+        await rename(trashPath, campDir)
+      } catch {
+        // Не удалось вернуть папку из trash — пробрасываем исходную ошибку.
+      }
+    }
+    throw error
+  }
+
+  try {
+    await rm(trashPath, { recursive: true, force: true })
+  } catch {
+    // index.json уже обновлён; скрытая папка .deleting-* не попадёт в реестр.
+  }
+
+  sendJson(res, 200, {
+    ok: true,
+    deletedCampaignId: campaignId,
+    defaultCampaignId: nextDefaultCampaignId,
+    remainingCampaignIds,
+  })
+}
+
 async function saveCampaign(
   req: IncomingMessage,
   res: ServerResponse,
@@ -817,6 +934,16 @@ async function handleStudioRequest(
       return
     }
     await createCampaign(req, res, campaignsDir)
+    return
+  }
+
+  const campaignMatch = pathname.match(/^\/__local-studio\/campaigns\/([^/]+)$/)
+  if (campaignMatch) {
+    if (req.method !== 'DELETE') {
+      sendJson(res, 405, { ok: false, error: 'Метод не поддерживается.' })
+      return
+    }
+    await deleteCampaign(res, campaignsDir, campaignMatch[1])
     return
   }
 

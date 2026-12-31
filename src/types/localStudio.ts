@@ -31,6 +31,13 @@ export interface LocalStudioSaveResponse {
   campaign: Campaign
 }
 
+export interface LocalStudioDeleteResponse {
+  ok: true
+  deletedCampaignId: string
+  defaultCampaignId: string
+  remainingCampaignIds: string[]
+}
+
 export interface LocalStudioErrorBody {
   ok: false
   error: string
@@ -50,6 +57,8 @@ export interface MapUpdatePatch {
   image?: string
   width?: number
   height?: number
+  level?: CampaignMap['level']
+  parentId?: string | null
 }
 
 /** Плоский узел дерева карт для списка в MapManagerModal. */

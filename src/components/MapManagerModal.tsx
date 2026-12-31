@@ -7,12 +7,14 @@ import {
   Check,
   Globe2,
   ImageOff,
+  Info,
   LoaderCircle,
   Map as MapIcon,
   Pencil,
   Plus,
   RefreshCw,
   Skull,
+  Trash2,
   X,
 } from 'lucide-react'
 import { LEVEL_LABELS, UI_TEXT } from '../content/uiText'
@@ -22,10 +24,14 @@ import type {
   MapUpdatePatch,
 } from '../types/localStudio'
 import {
+  EDITABLE_MAP_LEVELS,
   MAP_LEVEL_RANK,
   flattenCampaignMaps,
+  getAvailableMapLevels,
+  getAvailableMapParents,
   isValidSlug,
   slugifyName,
+  validateMapHierarchyChange,
 } from '../utils/campaignMapsEditing'
 import { campaignMapImageUrl, withCacheVersion } from '../utils/campaignUrls'
 import { detectImageDimensions, type ImageDimensions } from '../utils/imageDimensions'
@@ -40,6 +46,7 @@ export interface MapManagerModalProps {
   onOpenMap: (mapId: string) => void
   onAddMap: (map: CampaignMap) => void
   onUpdateMap: (mapId: string, patch: MapUpdatePatch) => void
+  onRequestDeleteMap: (mapId: string) => void
   onClose: () => void
 }
 
@@ -149,11 +156,17 @@ function MapForm({
   const existingLevel: MapLevel = existingMap?.level ?? 'region'
   const createInitialLevel: MapLevel =
     existingLevel === 'world' ? 'region' : existingLevel
+  const isRootMap =
+    mode === 'edit' && existingMap !== null && existingMap.parentId === null
+  const canEditHierarchy =
+    mode === 'create' || (existingMap !== null && existingMap.parentId !== null)
 
   const [name, setName] = useState(existingMap?.name ?? '')
   const [mapId, setMapId] = useState(existingMap?.id ?? '')
   const [idTouched, setIdTouched] = useState(mode === 'edit')
-  const [level, setLevel] = useState<MapLevel>(createInitialLevel)
+  const [level, setLevel] = useState<MapLevel>(
+    existingMap ? existingMap.level : createInitialLevel,
+  )
   const [parentId, setParentId] = useState<string>(
     existingMap ? (existingMap.parentId ?? '') : fallbackParentId,
   )
@@ -180,18 +193,32 @@ function MapForm({
     return list
   }, [mapFiles, existingMap])
 
+  const availableLevels = useMemo<MapLevel[]>(() => {
+    if (mode === 'create') return [...EDITABLE_MAP_LEVELS]
+    if (!existingMap) return []
+    if (existingMap.parentId === null) return [existingMap.level]
+    const allowed = getAvailableMapLevels(campaign.maps, existingMap.id)
+    if (allowed.includes(existingMap.level)) return allowed
+    return [...allowed, existingMap.level].sort(
+      (a, b) => MAP_LEVEL_RANK[a] - MAP_LEVEL_RANK[b],
+    )
+  }, [mode, campaign.maps, existingMap])
+
   const parentOptions = useMemo(
     () =>
-      campaign.maps.filter(
-        (map) => MAP_LEVEL_RANK[map.level] <= MAP_LEVEL_RANK[level],
+      getAvailableMapParents(
+        campaign.maps,
+        existingMap?.id ?? null,
+        level,
       ),
-    [campaign.maps, level],
+    [campaign.maps, existingMap, level],
   )
 
-  const existingParentName =
-    existingMap && existingMap.parentId
-      ? (campaign.maps.find((map) => map.id === existingMap.parentId)?.name ?? existingMap.parentId)
-      : null
+  const levelsLimited =
+    mode === 'edit' &&
+    existingMap !== null &&
+    existingMap.parentId !== null &&
+    availableLevels.length < EDITABLE_MAP_LEVELS.length
 
   const dimensionsChanged =
     mode === 'edit' &&
@@ -227,13 +254,14 @@ function MapForm({
     setLevel(nextLevel)
     clearError('level')
     clearError('parent')
-    if (mode !== 'create') return
+    const allowedParents = getAvailableMapParents(
+      campaign.maps,
+      existingMap?.id ?? null,
+      nextLevel,
+    )
     setParentId((previous) => {
-      const allowed = campaign.maps.filter(
-        (map) => MAP_LEVEL_RANK[map.level] <= MAP_LEVEL_RANK[nextLevel],
-      )
-      if (allowed.some((map) => map.id === previous)) return previous
-      return allowed.find((map) => map.id === fallbackParentId)?.id ?? allowed[0]?.id ?? ''
+      if (allowedParents.some((map) => map.id === previous)) return previous
+      return allowedParents.find((map) => map.id === fallbackParentId)?.id ?? allowedParents[0]?.id ?? ''
     })
   }
 
@@ -280,10 +308,39 @@ function MapForm({
       } else {
         const parent = campaign.maps.find((map) => map.id === parentId)
         if (parent && MAP_LEVEL_RANK[parent.level] > MAP_LEVEL_RANK[level]) {
-          next.level = UI_TEXT.studioErrorLevel
+          next.parent = UI_TEXT.studioErrorParentTooDeep
         }
       }
       if (level === 'world') next.level = UI_TEXT.studioErrorLevel
+    } else if (existingMap && existingMap.parentId !== null) {
+      const hierarchyError = validateMapHierarchyChange(campaign, existingMap.id, {
+        level,
+        parentId: parentId.trim().length > 0 ? parentId : null,
+      })
+      if (hierarchyError !== null) {
+        switch (hierarchyError) {
+          case 'parent-too-deep':
+            next.parent = UI_TEXT.studioErrorParentTooDeep
+            break
+          case 'level-too-deep-for-children':
+            next.level = UI_TEXT.studioErrorLevelChildren
+            break
+          case 'parent-cycle':
+          case 'parent-self':
+            next.parent = UI_TEXT.studioErrorParentCycle
+            break
+          case 'parent-missing':
+          case 'parent-required':
+            next.parent = UI_TEXT.studioErrorParent
+            break
+          case 'non-root-world':
+          case 'root-immutable':
+            next.level = UI_TEXT.studioErrorLevel
+            break
+          default:
+            next.parent = UI_TEXT.studioErrorParent
+        }
+      }
     }
 
     if (!selectedImage) {
@@ -324,6 +381,7 @@ function MapForm({
         image: selectedImage,
         width: dimensions.width,
         height: dimensions.height,
+        ...(canEditHierarchy ? { level, parentId } : {}),
       })
     }
   }
@@ -392,28 +450,37 @@ function MapForm({
           <select
             id={levelInputId}
             value={level}
-            disabled={mode === 'edit'}
+            disabled={!canEditHierarchy}
+            title={isRootMap ? UI_TEXT.studioRootLocked : undefined}
             onChange={(event) => handleLevelChange(event.target.value as MapLevel)}
             className={fieldClass(Boolean(errors.level))}
           >
-            {mode === 'create' ? (
-              <>
-                <option value="region">{LEVEL_LABELS.region}</option>
-                <option value="city">{LEVEL_LABELS.city}</option>
-                <option value="dungeon">{LEVEL_LABELS.dungeon}</option>
-              </>
-            ) : (
-              <option value={existingLevel}>{LEVEL_LABELS[existingLevel]}</option>
-            )}
+            {availableLevels.map((levelOption) => (
+              <option key={levelOption} value={levelOption}>
+                {LEVEL_LABELS[levelOption]}
+              </option>
+            ))}
           </select>
           {errors.level && <p className="mt-1 text-xs text-[#f0a58c]">{errors.level}</p>}
+          {isRootMap && (
+            <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-[#9d876b]">
+              <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#c9a46a]" />
+              {UI_TEXT.studioRootLocked}
+            </p>
+          )}
+          {levelsLimited && (
+            <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-[#9d876b]">
+              <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#c9a46a]" />
+              {UI_TEXT.studioLevelLimitedHint}
+            </p>
+          )}
         </div>
 
         <div>
           <label htmlFor={parentInputId} className={LABEL_CLASS}>
             {UI_TEXT.studioFieldParent}
           </label>
-          {mode === 'create' ? (
+          {canEditHierarchy ? (
             <select
               id={parentInputId}
               value={parentId}
@@ -437,8 +504,9 @@ function MapForm({
             <input
               id={parentInputId}
               type="text"
-              value={existingParentName ?? '—'}
+              value={UI_TEXT.studioParentWorld}
               disabled
+              title={isRootMap ? UI_TEXT.studioRootLocked : undefined}
               className={fieldClass(false)}
             />
           )}
@@ -584,6 +652,7 @@ export function MapManagerModal({
   onOpenMap,
   onAddMap,
   onUpdateMap,
+  onRequestDeleteMap,
   onClose,
 }: MapManagerModalProps): ReactElement {
   const titleId = useId()
@@ -781,6 +850,17 @@ export function MapManagerModal({
                               <Pencil aria-hidden="true" className="size-3.5" />
                               {UI_TEXT.studioEditMap}
                             </button>
+                            {map.parentId !== null && (
+                              <button
+                                type="button"
+                                onClick={() => onRequestDeleteMap(map.id)}
+                                title={UI_TEXT.studioDeleteMap}
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#a8553f]/55 bg-[#3a1c14]/70 px-2.5 py-1.5 text-xs font-medium text-[#f0a58c] transition-colors hover:border-[#d67a66]/80 hover:bg-[#4a2118] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0a58c]"
+                              >
+                                <Trash2 aria-hidden="true" className="size-3.5" />
+                                {UI_TEXT.studioDeleteMap}
+                              </button>
+                            )}
                           </div>
                         </div>
                       </li>
