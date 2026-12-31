@@ -123,7 +123,8 @@ npm run index-assets  # вручную пересобрать assets.json во �
   - **Build command:** `npm run build` (перед Vite автоматически сработает `prebuild` → `npm run index-assets`, который соберёт галереи карты и дневника);
   - **Build output directory:** `dist`;
   - **Root directory:** корень репозитория, где лежит `functions/api/master-session.js`.
-  - В **Settings → Variables and Secrets** добавьте секреты `MASTER_PASSWORD` и `MASTER_SESSION_SECRET` (случайная строка длиной от 32 символов) для нужной среды и выполните новый деплой. Для Vite dev и preview используйте игнорируемый Git файл `.env.local`.
+  - В **Settings → Variables and Secrets** задайте `MASTER_PASSWORD` для нужной среды и выполните новый деплой. Для Vite dev и preview задайте только `MASTER_PASSWORD` в игнорируемом Git файле `.env.local`.
+  - Сборка создаёт ключ сессии для Cloudflare Pages Functions. После нового деплоя нужно заново войти в режим Мастера.
 - Роутинг построен на query-параметрах (`/?campaign=<id>&map=<id>`), поэтому `_redirects` не требуется: путь всегда `/`, а `index.html` отдаётся Cloudflare Pages напрямую.
 - `public/_headers` отключает долгое кэширование для `campaigns/index.json`, `campaigns/*/campaign.json` и `campaigns/*/assets.json`, чтобы после деплоя изменения подхватывались сразу.
 - Локальная проверка production-сборки: `npm run build` → `npm run preview` (например, `http://127.0.0.1:4173/?campaign=second-campaign`). На preview проверяются `campaigns/index.json`, оба `campaign.json`, `assets.json`, `maps/*.svg`, `images/*.svg` и переключение кампейнов.

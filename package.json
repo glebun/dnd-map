@@ -7,7 +7,7 @@
     "index-assets": "node scripts/generate-assets.mjs",
     "predev": "npm run index-assets",
     "dev": "vite",
-    "prebuild": "npm run index-assets",
+    "prebuild": "npm run index-assets && node scripts/generate-master-session-key.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "validate": "node scripts/validate-campaigns.mjs",

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
@@ -10,7 +11,11 @@ export default defineConfig(({ command, mode }) => {
   // в build и preview (mode === 'production') плагин не подключается.
   const isLocalDev = command === 'serve' && mode !== 'production'
 
-  const masterEnv = loadEnv(mode, process.cwd(), 'MASTER_')
+  const { MASTER_PASSWORD } = loadEnv(mode, process.cwd(), 'MASTER_')
+  const masterEnv = {
+    MASTER_PASSWORD,
+    MASTER_SESSION_SECRET: randomBytes(32).toString('hex'),
+  }
 
   return {
     // Cloudflare Pages раздаёт сайт из корня домена: все пути к /campaigns/...
